@@ -76,14 +76,14 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
 <p>Two leads if your figures differ:</p>
 <p>Net 3,577.50 and 10 rows counted? One row is counted twice: look for the same transaction_id. Net 6,965.50? Every row is counted, PENDING too.</p>
 <h2>Prompts</h2>
-<p><strong>Prompt 1.</strong> Attach <code>lumen-bank-movements-sample.json</code>. The line "Shows" is given as a model. You write the two lines in brackets.</p>
+<p><strong>Prompt 1.</strong> Attach <code>lumen-bank-movements-sample.json</code>. You write the two sentences in brackets.</p>
 <pre><code>I am a business analyst. I want a small tool for my own work, not a product feature.
-Build nothing yet. Here is my brief:
-- Input: a JSON file of bank movements, like the attached sample.
-- Shows: one table, one row per movement: booking date, counterparty, remittance, amount, status. On top: rows read, BOOKED rows counted, money in, money out, net.
-- One action: [your line: what do you do with the tool?]
-- Never: send, save or upload anything; change the file; guess a missing value; count a PENDING row.
-- Done when: [your line: how will you know it is right? Look at the answer card]
+Build nothing yet. Here is what I want:
+- It reads a JSON file of bank movements, like the attached sample.
+- It shows one table, one row per movement: booking date, counterparty, remittance, amount, status. On top: rows read, BOOKED rows counted, money in, money out, net.
+- [your sentence: what do you do with the tool?]
+- It must never send, save or upload anything, change the file, guess a missing value, or count a PENDING row.
+- [your sentence: how will you know it is right? Look at the answer card]
 Before you build, ask me all the questions you need, in one round. Assume nothing I did not say. Then wait.</code></pre>
 <p><strong>Prompt 2.</strong> After you answered the questions.</p>
 <pre><code>Build version 1 as an artifact: one self-contained HTML file, no external library, no link to another site, no storage.
@@ -98,11 +98,11 @@ List what you will change and what will stay the same. Do not regenerate until I
 <p>Then, once you agree with the list:</p>
 <pre><code>Go. Afterwards, tell me in plain words what you changed and what I should test.</code></pre>
 <h2>Steps</h2>
-<ol><li><strong>Know the answer first (2 min).</strong> Open this page and the folder. Open the sample in Notepad and add the money-out rows yourself: −12.50, −242.00 (once), −121.00 = −375.50. That is where a known answer comes from.</li><li><strong>Brief (5 min).</strong> Write your two lines. Send prompt 1 with the sample attached. Answer the questions. What you do not know is "not decided".</li><li><strong>Build (5 min).</strong> Send prompt 2. Open the sample file in your tool.</li><li><strong>Check (6 min).</strong> Compare with Card A. A figure differs? Use the two leads, then ask for one change with prompt 3.</li><li><strong>Take it home (4 min).</strong> Click Download. The file is in your Downloads folder. Rename it (right-click &gt; Rename) to <code>bank-viewer-v1</code> — do not touch the ending if you see one. Double-click it: it opens in your browser. Load the sample, then the empty file. In the browser, press F5: the page is empty again because nothing is saved.</li></ol>
+<ol><li><strong>Know the answer first (2 min).</strong> Open this page and the folder. Open the sample in Notepad and add the money-out rows yourself: −12.50, −242.00 (once), −121.00 = −375.50. That is where a known answer comes from.</li><li><strong>Brief (5 min).</strong> Write your two sentences. Send prompt 1 with the sample attached. Answer the questions. What you do not know is "not decided".</li><li><strong>Build (5 min).</strong> Send prompt 2. Open the sample file in your tool.</li><li><strong>Check (6 min).</strong> Compare with Card A. A figure differs? Use the two leads, then ask for one change with prompt 3.</li><li><strong>Take it home (4 min).</strong> Click Download. The file is in your Downloads folder. Rename it (right-click &gt; Rename) to <code>bank-viewer-v1</code> — do not touch the ending if you see one. Double-click it: it opens in your browser. Load the sample, then the empty file. In the browser, press F5: the page is empty again because nothing is saved.</li></ol>
 <h2>If it does not work</h2>
 <ul><li><strong>Your assistant shows no page panel:</strong> ask for "the complete HTML file in one code block". Copy it into Notepad and save it as <code>bank-viewer-v1.html</code>. Windows: in "Save as type" choose "All files". Mac: in TextEdit choose Format &gt; Make Plain Text first.</li><li><strong>A button does nothing inside the assistant:</strong> download the file and open it from your PC. For tools, use the paste box: open the data file in Notepad, Ctrl+A, Ctrl+C, click the box, Ctrl+V.</li><li><strong>Two corrections failed in a row:</strong> go back to the last version that worked and ask for a smaller change.</li><li><strong>The assistant says you reached a usage limit:</strong> download <a href="if-stuck/lumen-bank-viewer-reference.html" download>the finished file</a> and continue with the checks. Checking a tool you did not build is the same skill.</li><li><strong>No working tool after 10 minutes (11:13):</strong> open <a href="if-stuck/lumen-bank-viewer-reference.html" download>if-stuck/lumen-bank-viewer-reference.html</a> and do steps 4 and 5 on it.</li></ul>
-<h3>Stuck for 3 minutes on your two lines? Read this</h3>
-<ul><li>One action: I open a file from my PC.</li><li>Done when: the totals match my answer card: 12 rows read, 9 counted, in 4,195.00, out −375.50, net 3,819.50.</li></ul>
+<h3>Stuck for 3 minutes on your two sentences? Read this</h3>
+<ul><li>What I do with the tool: I open a file from my PC.</li><li>It is right when the totals match my answer card: 12 rows read, 9 counted, in 4,195.00, out −375.50, net 3,819.50.</li></ul>
 <h2>Check with the known answer</h2>
 <ul class="check"><li>The totals match Card A: 12 / 9 / 4,195.00 / −375.50 / 3,819.50.</li><li>The PENDING rows are visible and not counted.</li><li>TX-8873 is counted once.</li><li>Nothing is shown before a file is opened.</li><li>The empty file gives zero rows and no error.</li><li>The downloaded file gives the same totals.</li></ul>
 <h2>Bonus</h2>

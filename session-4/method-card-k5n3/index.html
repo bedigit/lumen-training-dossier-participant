@@ -45,11 +45,12 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-si
 <p class="kicker">AI for Business &amp; Functional Analysts · Session 4</p>
 <h1>Mock it, build it, prove it — method card</h1>
 <p><strong>A mockup shows. A tool computes.</strong> A mockup holds typed data and must be clear. A tool reads a file and must be right. Mockup first: what it should show becomes the answer card of the tool. Both are one HTML file: a text file your browser opens as a page, offline, nothing installed, nothing sent.</p>
-<p><strong>The brief: a good prompt before any build</strong></p>
-<ul><li>Input: …</li><li>Shows: …</li><li>One action: …</li><li>Never: …</li><li>Done when: … (the answer you already know)</li></ul>
+<p><strong>The brief: a good prompt before any build</strong> Before you ask for anything, say:</p>
+<ul><li>what goes in;</li><li>what you want to see, and what you can do on it;</li><li>what it must never do;</li><li>how you will know it is right (the answer you already know).</li></ul>
+<p>Then make the assistant ask instead of guess.</p>
 <p><strong>The loop:</strong> Brief → Base version → Check against a known answer → One change at a time → Save a named version.</p>
 <p><strong>The prompts</strong></p>
-<pre><code>Build nothing yet. Here is my brief: [Input / Shows / One action / Never / Done when]
+<pre><code>Build nothing yet. Here is what I want: [what goes in, what it shows, what it must never do, how I will know it is right]
 Before you build, ask me all the questions you need, in one round. Assume nothing I did not say. Then wait.</code></pre>
 <pre><code>Build it as an artifact: one self-contained HTML file, no external library, no font or image from another site, no storage. It must work offline once downloaded.</code></pre>
 <pre><code>I want one change: [one sentence].
@@ -69,7 +70,7 @@ List what you will change and what will stay the same. Do not regenerate until I
 <p>No skill at hand? Paste the same guidance as text first. It gives the same result.</p>
 <p><strong>Five house rules:</strong> approved tools only · know the class of the data before you attach it · read it before it leaves your hands · say that AI helped where it is expected · trace every statement to a source.</p>
 <p><strong>The six skills you leave with</strong></p>
-<ol><li><strong>Brief before you build</strong> — Input / Shows / One action / Never / Done when.</li><li><strong>Mock it before you build it</strong> — a clickable page that makes an idea visible in 20 minutes.</li><li><strong>Build in a loop</strong> — base version, check, one change at a time, "list what you will change and wait for my go", save a named version.</li><li><strong>Check without reading code</strong> — an answer you knew before you built, the empty file, change one figure and open the file again.</li><li><strong>Reuse a skill for the look</strong> — call a design skill by name, ask for the look only, then check again. Works in Claude and in Codex.</li><li><strong>Own it</strong> — a tool card with an owner and a known limit; "AI drafted. Who decided?".</li></ol>
+<ol><li><strong>Brief before you build</strong> — say what you want, then make the assistant ask instead of guess.</li><li><strong>Mock it before you build it</strong> — a clickable page that makes an idea visible in 20 minutes.</li><li><strong>Build in a loop</strong> — base version, check, one change at a time, "list what you will change and wait for my go", save a named version.</li><li><strong>Check without reading code</strong> — an answer you knew before you built, the empty file, change one figure and open the file again.</li><li><strong>Reuse a skill for the look</strong> — call a design skill by name, ask for the look only, then check again. Works in Claude and in Codex.</li><li><strong>Own it</strong> — a tool card with an owner and a known limit; "AI drafted. Who decided?".</li></ol>
 <footer>All data on this page is invented, written for this training.</footer>
 </main>
 <script>
