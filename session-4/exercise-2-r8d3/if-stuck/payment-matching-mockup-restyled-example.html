@@ -1,0 +1,212 @@
+<!doctype html>
+<!--
+  Payment matching - restyled mockup, one possible result (Session 4, exercise 2, trainer example)
+
+  WHAT IT IS
+    The reference mockup of exercise 1 with a new look. Same six rows, same buttons, same banner,
+    same texts, same script. Only the style block changed.
+    It is one possible result, not the answer: your own restyled page will look different.
+
+  HONEST NOTE
+    Build date: 28 November 2026. Built with Claude Code by following the lines of design-guidance.txt
+    (the text route of exercise 2). It was NOT produced by running the frontend-design skill in the
+    Claude app or in Codex.
+
+  WHAT CHANGED IN THE LOOK
+    - One clear hierarchy: the counter and the selected payment come first.
+    - Three type sizes. One accent colour (dark teal).
+    - Status by word and colour: "To handle", "Confirmed", "Set aside".
+    - More spacing. Amounts aligned to the right. The list and the panel sit side by side on a wide screen.
+    - System fonts only. Nothing is loaded from another site.
+
+  THE PROMPT OF EXERCISE 2 (you complete the bracket)
+      Use the frontend-design skill.
+      Restyle my mockup for [where I will look at it — you write this].
+      Change the look only: same six rows, same buttons, same banner. Keep every text as it is.
+      System fonts only, nothing loaded from another site.
+      Do not ask me questions.
+      List what you will change and what will stay the same. Do not regenerate until I say go.
+    Then: Go. Afterwards, tell me in plain words what you changed and what I should test.
+    Text route: paste the text of design-guidance.txt first, and replace line 1 with
+    "Follow the design guidance above."
+    Completed example of the bracket: "on my laptop, to walk a colleague through the screen in two minutes".
+
+  Invented data only. The company, the clients and the payments are fictional, written for this training.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment matching — mockup</title>
+<style>
+  :root { --ink:#16242B; --soft:#465962; --paper:#F4F6F5; --card:#FFFFFF; --line:#D5DCDA;
+          --accent:#0F5E66; --accent-soft:#E2EFEF; --ok:#1E6B45; --ok-soft:#E3F2E9; --aside:#8A4B08; --aside-soft:#FBEEDC; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+         font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .banner { margin: 0; padding: 10px 24px; background: var(--ink); color: #fff; font-size: 15px;
+            font-weight: 600; letter-spacing: 0.04em; text-align: center; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 8px; }
+  h1 { font-size: 32px; line-height: 1.2; margin: 0 0 4px; }
+  .counter { display: inline-block; margin: 8px 0 28px; padding: 6px 16px; border-radius: 999px;
+             background: var(--accent); color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); gap: 28px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  .list { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 15px; font-weight: 600; color: var(--soft); padding: 14px 16px;
+       border-bottom: 2px solid var(--line); background: var(--card); }
+  td { padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.num { font-weight: 700; }
+  td:nth-child(1), td:nth-child(2) { white-space: nowrap; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover td { background: #F7FAFA; }
+  tbody tr.selected td { background: var(--accent-soft); }
+  tbody tr.selected td:first-child { box-shadow: inset 5px 0 0 var(--accent); }
+  .rowbtn { font: inherit; font-weight: 700; color: var(--accent); background: none; border: 0; padding: 4px 0;
+            cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .label { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 15px; font-weight: 600;
+           white-space: nowrap; background: #ECEFEE; color: var(--soft); border: 1px solid var(--line); }
+  .label[data-state="Confirmed"] { background: var(--ok-soft); color: var(--ok); border-color: #A9D3BB; }
+  .label[data-state="Set aside"] { background: var(--aside-soft); color: var(--aside); border-color: #E6C596; }
+  .hint { margin: 0; padding: 12px 16px; font-size: 15px; color: var(--soft); }
+  #panel { background: var(--card); border: 1px solid var(--line); border-top: 6px solid var(--accent);
+           border-radius: 14px; padding: 22px 24px 24px; position: sticky; top: 16px; }
+  #panel h2 { font-size: 18px; margin: 0 0 16px; }
+  .field { margin: 0 0 18px; }
+  .fieldname { font-size: 15px; font-weight: 600; color: var(--soft); text-transform: uppercase; letter-spacing: 0.06em; }
+  #panelShows { font-size: 32px; line-height: 1.25; color: var(--accent); }
+  .actions { display: flex; gap: 12px; margin: 24px 0 0; }
+  .actions button { font: inherit; font-weight: 700; padding: 10px 22px; border-radius: 10px; cursor: pointer;
+                    border: 2px solid var(--accent); }
+  #confirmBtn { background: var(--accent); color: #fff; }
+  #asideBtn { background: var(--card); color: var(--accent); }
+  button:focus-visible { outline: 3px solid #E08A1E; outline-offset: 2px; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 24px 24px 40px; font-size: 15px; color: var(--soft); }
+  footer p { margin: 0 0 4px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<p class="banner" id="banner">MOCKUP — invented data — nothing is computed, saved or sent</p>
+
+<main>
+  <h1>Payments received</h1>
+  <p class="counter" id="counter" aria-live="polite">0 of 6 handled</p>
+
+  <div class="layout">
+    <section class="list" aria-label="Payments received">
+      <table>
+        <thead><tr>
+          <th scope="col">Payment</th><th scope="col">Date</th><th scope="col">From</th>
+          <th scope="col" class="num">Amount</th><th scope="col">Label</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="hint">Click a payment to see what it pays.</p>
+    </section>
+
+    <section id="panel" aria-label="Selected payment" aria-live="polite">
+      <h2 id="panelTitle">No payment selected</h2>
+      <div id="panelBody" hidden>
+        <p class="field"><span class="fieldname">Pays</span><br><span id="panelPays"></span></p>
+        <p class="field"><span class="fieldname">Should show</span><br><strong id="panelShows"></strong></p>
+        <p class="actions">
+          <button type="button" id="confirmBtn">Confirm</button>
+          <button type="button" id="asideBtn">Set aside</button>
+        </p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>Invented data. The company, the clients and the payments are fictional, written for this training.</p>
+  <p>This page is a mockup. Every text is typed into the page from the mockup data sheet. All amounts in EUR.</p>
+</footer>
+
+<script>
+"use strict";
+/* The six rows of the mockup data sheet, typed as text. Nothing is computed on the amounts. */
+var PAYMENTS = [
+  { id: "TX-8861", date: "2026-10-02", from: "Client test A",       amount: "605.00",   pays: "FAC-2026-00291, 605.00 due",   shows: "Exact" },
+  { id: "TX-8864", date: "2026-10-09", from: "Client test B",       amount: "1,210.00", pays: "FAC-2026-00294, 1,089.00 due", shows: "Too much: 121.00 over" },
+  { id: "TX-8866", date: "2026-10-14", from: "Client test C",       amount: "100.00",   pays: "FAC-2026-00297, 363.00 due",   shows: "Part payment: 263.00 left" },
+  { id: "TX-8872", date: "2026-10-22", from: "Atelier Vermeil SRL", amount: "600.00",   pays: "FAC-2026-00318, 1,089.00 due", shows: "Part payment: 489.00 left" },
+  { id: "TX-8876", date: "2026-10-26", from: "Client test C",       amount: "868.00",   pays: "Two invoices: FAC-2026-00297 (263.00 left) + FAC-2026-00311 (605.00 due)", shows: "Exact" },
+  { id: "TX-8877", date: "2026-10-26", from: "Client test E",       amount: "812.00",   pays: "FAC-2026-00314, 815.00 due",   shows: "Part payment: 3.00 left" }
+];
+
+/* What you clicked lives in memory only. Press F5 and it is gone. */
+var labels = {};        // payment id -> "Confirmed" or "Set aside"
+var selectedId = null;
+
+function byId(id) { return document.getElementById(id); }
+function addCell(tr, text, className) {
+  var td = document.createElement("td");
+  td.textContent = text;
+  if (className) { td.className = className; }
+  tr.appendChild(td);
+  return td;
+}
+
+function drawRows() {
+  var body = byId("rows");
+  body.textContent = "";
+  PAYMENTS.forEach(function (p) {
+    var tr = document.createElement("tr");
+    tr.setAttribute("data-id", p.id);
+    if (p.id === selectedId) { tr.className = "selected"; }
+
+    var first = document.createElement("td");
+    var open = document.createElement("button");
+    open.type = "button"; open.className = "rowbtn"; open.textContent = p.id;
+    first.appendChild(open);
+    tr.appendChild(first);
+
+    addCell(tr, p.date);
+    addCell(tr, p.from);
+    addCell(tr, p.amount, "num");
+
+    var labelCell = addCell(tr, "", "labelcell");
+    var label = document.createElement("span");
+    label.className = "label";
+    label.textContent = labels[p.id] || "To handle";
+    label.setAttribute("data-state", labels[p.id] ? labels[p.id] : "To handle");
+    labelCell.appendChild(label);
+
+    tr.addEventListener("click", function () { select(p.id); });
+    body.appendChild(tr);
+  });
+}
+
+function drawCounter() {
+  // The counter only counts the rows that carry a label. It does not touch the amounts.
+  var handled = Object.keys(labels).length;
+  byId("counter").textContent = handled + " of " + PAYMENTS.length + " handled";
+}
+
+function drawPanel() {
+  var p = PAYMENTS.filter(function (x) { return x.id === selectedId; })[0];
+  if (!p) { byId("panelTitle").textContent = "No payment selected"; byId("panelBody").hidden = true; return; }
+  byId("panelTitle").textContent = p.id + " · " + p.from + " · " + p.amount;
+  byId("panelPays").textContent = p.pays;
+  byId("panelShows").textContent = p.shows;
+  byId("panelBody").hidden = false;
+}
+
+function select(id) { selectedId = id; drawRows(); drawPanel(); }
+function setLabel(text) {
+  if (!selectedId) { return; }
+  labels[selectedId] = text;   // one label per row: a row counts once, whatever you click
+  drawRows(); drawCounter();
+}
+
+byId("confirmBtn").addEventListener("click", function () { setLabel("Confirmed"); });
+byId("asideBtn").addEventListener("click", function () { setLabel("Set aside"); });
+
+drawRows(); drawCounter(); drawPanel();
+</script>
+</body>
+</html>

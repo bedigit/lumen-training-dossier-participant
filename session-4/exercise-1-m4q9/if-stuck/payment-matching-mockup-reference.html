@@ -1,0 +1,183 @@
+<!doctype html>
+<!--
+  Payment matching - reference mockup (Session 4, exercise 1, file to open if you are stuck)
+
+  WHAT IT IS
+    A mockup: a clickable page that makes a screen idea visible. It shows six payments received.
+    Click one and a panel shows the invoice(s) it pays and the text of the "Should show" column
+    of the mockup data sheet. Two buttons, "Confirm" and "Set aside", change the label of the row
+    and the counter "n of 6 handled".
+
+  WHAT IT NEVER DOES
+    It computes nothing on the amounts: every text is typed into the page, copied from the data sheet.
+    It saves nothing and sends nothing. Press F5 and the counter is back to 0 of 6.
+    It looks plain on purpose: exercise 2 changes the look.
+
+  HOW IT WAS BUILT
+    Build date: 28 November 2026. Built with Claude Code, not in the Claude app and not in Codex.
+    A page built by your assistant from the same prompts will look different. That is normal.
+    The prompts of exercise 1:
+
+      Prompt 1 (the mockup data sheet is pasted under it)
+      I am a business analyst. I want a mockup for myself, to understand a screen before anyone builds it. It is not a product.
+      Build nothing yet. Here is my brief:
+      - Input: only the data sheet below. Show nothing that is not on it.
+      - Shows: a list of the six payments received. When I click one, a panel shows the invoice(s) it pays and the text of the "Should show" column.
+      - One action: two buttons in the panel, "Confirm" and "Set aside". Each changes the label of the row and a counter "n of 6 handled". A row counts once, whatever I click.
+      - Never: compute on the amounts, save or send anything. Type the texts of the sheet as they are.
+      - Done when: each row shows what the sheet says.
+      Ask me your questions before you build, three at most, in one round. Then wait.
+
+      Prompt 2
+      Build it as an artifact: one self-contained HTML file, no external library, no font or image from another site, no storage. It must work offline once downloaded.
+      Put a banner on top: "MOCKUP — invented data — nothing is computed, saved or sent".
+
+      Prompt 3 (one change at a time)
+      I want one change: [one sentence].
+      List what you will change and what will stay the same. Do not regenerate until I say go.
+      Then: Go. Afterwards, tell me in plain words what you changed and what I should test.
+
+  Invented data only. The company, the clients and the payments are fictional, written for this training.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment matching — mockup</title>
+<style>
+  /* Plain on purpose: almost the browser's default look. */
+  body { font-family: sans-serif; font-size: 18px; line-height: 1.5; margin: 24px; max-width: 1000px; }
+  .banner { border: 2px solid #000; padding: 8px 12px; font-weight: bold; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #777; padding: 8px 10px; text-align: left; }
+  tr.selected td { background: #e6e6e6; }
+  tbody tr { cursor: pointer; }
+  button { font-size: 18px; padding: 6px 14px; }
+  .rowbtn { font-size: 18px; padding: 2px 8px; }
+  #panel { border: 1px solid #777; padding: 12px 16px; margin-top: 16px; }
+  footer { margin-top: 32px; font-size: 15px; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<p class="banner" id="banner">MOCKUP — invented data — nothing is computed, saved or sent</p>
+
+<main>
+  <h1>Payments received</h1>
+  <p class="counter" id="counter" aria-live="polite">0 of 6 handled</p>
+
+  <div class="layout">
+    <section class="list" aria-label="Payments received">
+      <table>
+        <thead><tr>
+          <th scope="col">Payment</th><th scope="col">Date</th><th scope="col">From</th>
+          <th scope="col" class="num">Amount</th><th scope="col">Label</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="hint">Click a payment to see what it pays.</p>
+    </section>
+
+    <section id="panel" aria-label="Selected payment" aria-live="polite">
+      <h2 id="panelTitle">No payment selected</h2>
+      <div id="panelBody" hidden>
+        <p class="field"><span class="fieldname">Pays</span><br><span id="panelPays"></span></p>
+        <p class="field"><span class="fieldname">Should show</span><br><strong id="panelShows"></strong></p>
+        <p class="actions">
+          <button type="button" id="confirmBtn">Confirm</button>
+          <button type="button" id="asideBtn">Set aside</button>
+        </p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>Invented data. The company, the clients and the payments are fictional, written for this training.</p>
+  <p>This page is a mockup. Every text is typed into the page from the mockup data sheet. All amounts in EUR.</p>
+</footer>
+
+<script>
+"use strict";
+/* The six rows of the mockup data sheet, typed as text. Nothing is computed on the amounts. */
+var PAYMENTS = [
+  { id: "TX-8861", date: "2026-10-02", from: "Client test A",       amount: "605.00",   pays: "FAC-2026-00291, 605.00 due",   shows: "Exact" },
+  { id: "TX-8864", date: "2026-10-09", from: "Client test B",       amount: "1,210.00", pays: "FAC-2026-00294, 1,089.00 due", shows: "Too much: 121.00 over" },
+  { id: "TX-8866", date: "2026-10-14", from: "Client test C",       amount: "100.00",   pays: "FAC-2026-00297, 363.00 due",   shows: "Part payment: 263.00 left" },
+  { id: "TX-8872", date: "2026-10-22", from: "Atelier Vermeil SRL", amount: "600.00",   pays: "FAC-2026-00318, 1,089.00 due", shows: "Part payment: 489.00 left" },
+  { id: "TX-8876", date: "2026-10-26", from: "Client test C",       amount: "868.00",   pays: "Two invoices: FAC-2026-00297 (263.00 left) + FAC-2026-00311 (605.00 due)", shows: "Exact" },
+  { id: "TX-8877", date: "2026-10-26", from: "Client test E",       amount: "812.00",   pays: "FAC-2026-00314, 815.00 due",   shows: "Part payment: 3.00 left" }
+];
+
+/* What you clicked lives in memory only. Press F5 and it is gone. */
+var labels = {};        // payment id -> "Confirmed" or "Set aside"
+var selectedId = null;
+
+function byId(id) { return document.getElementById(id); }
+function addCell(tr, text, className) {
+  var td = document.createElement("td");
+  td.textContent = text;
+  if (className) { td.className = className; }
+  tr.appendChild(td);
+  return td;
+}
+
+function drawRows() {
+  var body = byId("rows");
+  body.textContent = "";
+  PAYMENTS.forEach(function (p) {
+    var tr = document.createElement("tr");
+    tr.setAttribute("data-id", p.id);
+    if (p.id === selectedId) { tr.className = "selected"; }
+
+    var first = document.createElement("td");
+    var open = document.createElement("button");
+    open.type = "button"; open.className = "rowbtn"; open.textContent = p.id;
+    first.appendChild(open);
+    tr.appendChild(first);
+
+    addCell(tr, p.date);
+    addCell(tr, p.from);
+    addCell(tr, p.amount, "num");
+
+    var labelCell = addCell(tr, "", "labelcell");
+    var label = document.createElement("span");
+    label.className = "label";
+    label.textContent = labels[p.id] || "To handle";
+    label.setAttribute("data-state", labels[p.id] ? labels[p.id] : "To handle");
+    labelCell.appendChild(label);
+
+    tr.addEventListener("click", function () { select(p.id); });
+    body.appendChild(tr);
+  });
+}
+
+function drawCounter() {
+  // The counter only counts the rows that carry a label. It does not touch the amounts.
+  var handled = Object.keys(labels).length;
+  byId("counter").textContent = handled + " of " + PAYMENTS.length + " handled";
+}
+
+function drawPanel() {
+  var p = PAYMENTS.filter(function (x) { return x.id === selectedId; })[0];
+  if (!p) { byId("panelTitle").textContent = "No payment selected"; byId("panelBody").hidden = true; return; }
+  byId("panelTitle").textContent = p.id + " · " + p.from + " · " + p.amount;
+  byId("panelPays").textContent = p.pays;
+  byId("panelShows").textContent = p.shows;
+  byId("panelBody").hidden = false;
+}
+
+function select(id) { selectedId = id; drawRows(); drawPanel(); }
+function setLabel(text) {
+  if (!selectedId) { return; }
+  labels[selectedId] = text;   // one label per row: a row counts once, whatever you click
+  drawRows(); drawCounter();
+}
+
+byId("confirmBtn").addEventListener("click", function () { setLabel("Confirmed"); });
+byId("asideBtn").addEventListener("click", function () { setLabel("Set aside"); });
+
+drawRows(); drawCounter(); drawPanel();
+</script>
+</body>
+</html>

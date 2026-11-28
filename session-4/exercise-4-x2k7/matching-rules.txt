@@ -1,0 +1,9 @@
+Rules, and nothing else:
+1. Match only BOOKED movements with money in. Count each transaction_id once. Never match money out or PENDING rows.
+2. A payment pays the invoices whose number (like FAC-2026-00314) is written in its remittance.
+3. Take the payments in date order. Each payment lowers what is still due on its invoice. If the remittance names several invoices, take them in the order written: fill the first invoice up to what is still due on it, then put the rest on the next one.
+4. Give each payment one verdict for the whole payment, after its last invoice: "Exact", "Part payment: X left", "Too much: X over", or "No invoice found". X is what is left, or what is over, on the invoices this payment names.
+5. An invoice paid too much counts as 0 in "still due".
+6. Totals. "Applied" = money that lowered an invoice. "Paid too much" = money left after an invoice reached 0. "Not matched" = payments with no invoice found. "Still due" = the sum of what is left on all invoices. Check: applied + paid too much + not matched = money in.
+Guess nothing: if an invoice number is not in the invoice file, say "No invoice found".
+Read both files only from what I open. Do not copy my examples into the code.

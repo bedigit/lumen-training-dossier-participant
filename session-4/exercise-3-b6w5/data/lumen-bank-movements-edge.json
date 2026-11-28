@@ -1,0 +1,13 @@
+{
+  "coverage_from": "2026-10-27",
+  "coverage_to": "2026-10-27",
+  "has_more": false,
+  "next_cursor": null,
+  "transactions": [
+    {"transaction_id": "TX-8881", "account_id": "BANK-OPER-01", "booking_date": "2026-10-27", "value_date": "2026-10-27", "signed_amount": 597.00, "currency": "EUR", "status": "BOOKED", "remittance": "FAC-2026-00320", "counterparty_label": "Client test D"},
+    {"transaction_id": "TX-8881", "account_id": "BANK-OPER-01", "booking_date": "2026-10-27", "value_date": "2026-10-27", "signed_amount": 600.00, "currency": "EUR", "status": "BOOKED", "remittance": "FAC-2026-00320", "counterparty_label": "Client test D"},
+    {"transaction_id": "TX-8882", "account_id": "BANK-OPER-01", "booking_date": "2026-10-27", "value_date": "2026-10-27", "signed_amount": 150.00, "currency": "EUR", "status": "BOOKED", "remittance": "", "counterparty_label": null},
+    {"transaction_id": "TX-8883", "account_id": "BANK-OPER-01", "booking_date": "2026-10-27", "value_date": "2026-10-27", "signed_amount": 200.00, "currency": "USD", "status": "BOOKED", "remittance": "Invoice 4471", "counterparty_label": "Northwind Ltd"},
+    {"transaction_id": "TX-8884", "account_id": "BANK-OPER-01", "booking_date": "2026-10-27", "value_date": "2026-10-27", "signed_amount": -35.00, "currency": "EUR", "status": "BOOKED", "remittance": "Fournitures", "counterparty_label": "Papier & Bureau SRL"}
+  ]
+}

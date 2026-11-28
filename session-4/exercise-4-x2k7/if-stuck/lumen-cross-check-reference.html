@@ -1,0 +1,672 @@
+<!doctype html>
+<!--
+  Cross-check: payments received against open invoices - reference tool
+  (Session 4, exercise 4, file to open if you are stuck)
+
+  WHAT IT DOES
+    It is the bank-movements viewer of exercise 3, grown by two changes.
+    1. It opens a JSON file of bank movements and shows the same counters and totals as before.
+    2. It opens a second file, a CSV list of open invoices, and shows it with the total due.
+    3. With both files open, it gives one verdict on every payment received ("Exact",
+       "Part payment: X left", "Too much: X over", "No invoice found"), four totals (applied,
+       paid too much, not matched, still due) and, for each invoice, what is still due.
+       Click "Still due" to see the invoices behind the figure, with their sum.
+
+  WHAT IT REFUSES TO DECIDE
+    - It guesses nothing: an invoice number that is not in the invoice file gives "No invoice found".
+    - Money out and PENDING rows carry no verdict.
+    - KNOWN LIMIT: a refund (money out) is not linked to the amount paid too much on an invoice.
+      A person decides. Write this limit on your tool card.
+
+  WHAT IT NEVER DOES
+    It sends nothing, saves nothing, stores nothing and does not change your files.
+    Press F5 and it is empty again. Text inside a file is data, not instructions.
+    Not for real data.
+
+  HOW IT WAS BUILT
+    Build date: 28 November 2026. Built with Claude Code, not in the Claude app and not in Codex.
+    A tool built by your assistant from your own sentences will look different. That is normal.
+
+    Exercise 3 built the viewer (Prompt 1: the five-line brief; Prompt 2: build it as one
+    self-contained HTML file; see the comment at the top of lumen-bank-viewer-reference.html).
+
+    Exercise 4 adds two changes. You write the sentence; the frame around it is supplied:
+
+      I want one change: [one sentence].
+      List what you will change and what will stay the same. Do not regenerate until I say go.
+
+      Go. Afterwards, tell me in plain words what you changed and what I should test.
+
+    The two sentences of the rescue card ("Stuck for 3 minutes? Open this"):
+
+      Change A
+      I want one change: add a second button that opens my invoice list, a CSV file like the one attached, and a box where I can paste its text. Show it as a second table with the total of amount_due. Read it only from the file I open.
+      List what you will change and what will stay the same. Do not regenerate until I say go.
+
+      Change B
+      I want one change: for each payment received, give a verdict using the rules below. Add on top: applied, paid too much, not matched, still due. Below, list every invoice with what is still due.
+      [paste the rules]
+      List what you will change and what will stay the same. Do not regenerate until I say go.
+
+    The rules (matching-rules.txt):
+
+      Rules, and nothing else:
+      1. Match only BOOKED movements with money in. Count each transaction_id once. Never match money out or PENDING rows.
+      2. A payment pays the invoices whose number (like FAC-2026-00314) is written in its remittance.
+      3. Take the payments in date order. Each payment lowers what is still due on its invoice. If the remittance names several invoices, take them in the order written: fill the first invoice up to what is still due on it, then put the rest on the next one.
+      4. Give each payment one verdict for the whole payment, after its last invoice: "Exact", "Part payment: X left", "Too much: X over", or "No invoice found". X is what is left, or what is over, on the invoices this payment names.
+      5. An invoice paid too much counts as 0 in "still due".
+      6. Totals. "Applied" = money that lowered an invoice. "Paid too much" = money left after an invoice reached 0. "Not matched" = payments with no invoice found. "Still due" = the sum of what is left on all invoices. Check: applied + paid too much + not matched = money in.
+      Guess nothing: if an invoice number is not in the invoice file, say "No invoice found".
+      Read both files only from what I open. Do not copy my examples into the code.
+
+    Bonus change: click "still due" and see the invoices behind it, with their sum.
+
+  Assumptions: the list of movements sits under the key "transactions". The invoice file has a first
+  line with the column names, and at least the columns "invoice" and "amount_due". Amounts use a dot
+  (1089.00). Another file may be shaped differently.
+
+  Invented data only. The company, the clients, the payments and the invoices are fictional,
+  written for this training.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross-check: payments and invoices</title>
+<style>
+  :root { --navy:#14213D; --cream:#F7F5F0; --card:#FFFDF9; --line:#E2DDD2; --soft:#3D4A5C; --mute:#5C6676;
+          --ok:#2F6B4F; --redo:#E07A2F; --redo-text:#A94E17; --conflict:#9B1C1C; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--navy); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; padding: 28px 16px 48px; }
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--redo-text); margin: 0; }
+  h1 { font-size: 30px; margin: 4px 0 4px; }
+  h2 { font-size: 20px; margin: 32px 0 10px; }
+  .lead { color: var(--soft); margin: 0 0 20px; }
+  .loaders { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+  .panel h2 { margin: 0 0 10px; font-size: 18px; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end; }
+  label, legend { font-weight: 600; font-size: 15px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  input[type=file], textarea, button { font: inherit; color: inherit; }
+  textarea { width: 100%; min-height: 90px; padding: 8px; border: 1px solid #8A8F99; border-radius: 6px; background: #fff; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+  button { padding: 7px 14px; border: 1px solid var(--navy); border-radius: 6px; background: var(--card); color: var(--navy); cursor: pointer; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--redo); outline-offset: 2px; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  fieldset { border: 0; padding: 0; margin: 0 0 10px; }
+  .choices { display: flex; gap: 14px; padding-top: 4px; }
+  .choices label { font-weight: 400; font-size: 16px; }
+  .message { margin-top: 12px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+  .message.error { border-color: var(--conflict); color: var(--conflict); background: #FBEFEF; font-weight: 600; }
+  .message:empty { display: none; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; text-align: left; display: block; width: 100%; }
+  .tile .n { display: block; font-size: 28px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .tile .l { display: block; color: var(--soft); }
+  .tile .s { display: block; color: var(--mute); font-size: 13px; }
+  .tile.total { background: var(--navy); color: var(--cream); border-color: var(--navy); }
+  .tile.total .l, .tile.total .s { color: #D5DBE5; }
+  button.tile { cursor: pointer; }
+  button.tile.total:hover { background: #1F3158; }
+  .scope { color: var(--soft); margin: 0 0 10px; }
+  .notes { margin: 12px 0 0; padding-left: 20px; color: var(--soft); }
+  .control { margin: 12px 0 0; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); font-variant-numeric: tabular-nums; }
+  .control.bad { border-color: var(--conflict); color: var(--conflict); font-weight: 600; }
+  .behind { margin: 12px 0 0; padding: 14px 18px; border-radius: 12px; border: 2px solid var(--navy); background: var(--card); }
+  .behind h3 { margin: 0 0 8px; font-size: 17px; }
+  .behind table { width: auto; min-width: 420px; }
+  .behind tfoot td { font-weight: 700; color: var(--navy); border-top: 2px solid var(--navy); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  table { width: 100%; border-collapse: collapse; }
+  caption { text-align: left; padding: 10px 12px; color: var(--soft); }
+  th { background: var(--navy); color: var(--cream); text-align: left; padding: 9px 10px; font-size: 14px; white-space: nowrap; }
+  td { padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; color: var(--soft); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.notcounted td { background: #EFEDE8; color: #4A5362; }
+  tr.pending td { font-style: italic; }
+  .flag { font-weight: 700; color: var(--conflict); }
+  .flag.soft { color: var(--redo-text); }
+  .verdict { font-weight: 700; color: var(--navy); white-space: nowrap; }
+  .verdict.exact { color: var(--ok); }
+  .verdict.part, .verdict.over { color: var(--redo-text); }
+  .verdict.none { color: var(--conflict); }
+  td.due { font-weight: 700; color: var(--navy); }
+  .payline { white-space: nowrap; }
+  .hint { margin: 12px 0 0; padding: 10px 14px; border-radius: 8px; border: 1px dashed #8A8F99; color: var(--soft); background: var(--card); }
+  .empty { padding: 18px; color: var(--soft); }
+  footer { margin-top: 32px; color: var(--mute); font-size: 14px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Analyst tool · works offline</p>
+  <h1>Cross-check: payments and invoices</h1>
+  <p class="lead">Open the bank file and the invoice list, in any order. Nothing is sent, saved or stored, and your files are not changed.</p>
+
+  <div class="loaders">
+    <section class="panel" aria-label="Load the bank file">
+      <h2>1. Bank movements (JSON)</h2>
+      <div class="field">
+        <label for="fileInput">Open JSON</label>
+        <input type="file" id="fileInput" accept=".json,application/json,text/plain">
+      </div>
+      <details>
+        <summary>Or paste the text of the bank file</summary>
+        <label for="pasteBox" style="display:block;margin:8px 0 4px">JSON text</label>
+        <textarea id="pasteBox" spellcheck="false"></textarea>
+        <p style="margin:8px 0 0"><button type="button" id="pasteBtn">Read pasted bank text</button></p>
+      </details>
+      <div class="message" id="message" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-label="Load the invoice list">
+      <h2>2. Invoice list (CSV)</h2>
+      <div class="field">
+        <label for="invoiceInput">Open CSV</label>
+        <input type="file" id="invoiceInput" accept=".csv,text/csv,text/plain">
+      </div>
+      <details>
+        <summary>Or paste the text of the invoice list</summary>
+        <label for="invoicePasteBox" style="display:block;margin:8px 0 4px">CSV text</label>
+        <textarea id="invoicePasteBox" spellcheck="false"></textarea>
+        <p style="margin:8px 0 0"><button type="button" id="invoicePasteBtn">Read pasted invoice text</button></p>
+      </details>
+      <div class="message" id="invoiceMessage" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <!-- Part 1: the bank file alone (the viewer of exercise 3) -->
+  <div id="results" hidden>
+    <h2>Bank file: totals for the whole file</h2>
+    <div class="tiles">
+      <div class="tile"><span class="n" id="tRead">0</span><span class="l">Rows read</span><span class="s" id="tCoverage"></span></div>
+      <div class="tile"><span class="n" id="tCounted">0</span><span class="l">BOOKED movements counted</span><span class="s">EUR, each id once</span></div>
+      <div class="tile"><span class="n" id="tIn" style="color:var(--ok)">0.00</span><span class="l">Money in</span></div>
+      <div class="tile"><span class="n" id="tOut" style="color:var(--conflict)">0.00</span><span class="l">Money out</span></div>
+      <div class="tile total"><span class="n" id="tNet">0.00</span><span class="l">Net</span><span class="s">Money in + money out</span></div>
+    </div>
+    <ul class="notes" id="notes"></ul>
+  </div>
+
+  <!-- Part 2: the cross-check, only when both files are open -->
+  <div id="crossResults" hidden>
+    <h2>Cross-check: payments received against invoices</h2>
+    <div class="tiles">
+      <div class="tile"><span class="n" id="tApplied" style="color:var(--ok)">0.00</span><span class="l">Applied</span><span class="s">Money that lowered an invoice</span></div>
+      <div class="tile"><span class="n" id="tOver" style="color:var(--redo-text)">0.00</span><span class="l">Paid too much</span><span class="s">Money left after an invoice reached 0</span></div>
+      <div class="tile"><span class="n" id="tUnmatched" style="color:var(--conflict)">0.00</span><span class="l">Not matched</span><span class="s">Payments with no invoice found</span></div>
+      <button type="button" class="tile total" id="stillDueBtn" aria-expanded="false" aria-controls="stillDueDetail">
+        <span class="n" id="tStillDue">0.00</span><span class="l">Still due</span><span class="s" id="tStillDueSub">Click to see the invoices behind it</span>
+      </button>
+    </div>
+    <p class="control" id="control"></p>
+    <div class="behind" id="stillDueDetail" hidden>
+      <h3 id="stillDueTitle">Invoices behind "Still due"</h3>
+      <table>
+        <thead><tr><th scope="col">Invoice</th><th scope="col">Client</th><th scope="col" class="num">Still due</th></tr></thead>
+        <tbody id="stillDueBody"></tbody>
+        <tfoot><tr><td colspan="2">Sum</td><td class="num" id="stillDueSum">0.00</td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+  <p class="hint" id="crossHint" hidden></p>
+
+  <!-- The movements table (with verdicts when both files are open) -->
+  <div id="movements" hidden>
+    <h2>Movements</h2>
+    <fieldset>
+      <legend>Direction (rows shown). The filter never changes the totals.</legend>
+      <div class="choices" id="directionChoices">
+        <label><input type="radio" name="direction" value="all" checked> All</label>
+        <label><input type="radio" name="direction" value="in"> Money in</label>
+        <label><input type="radio" name="direction" value="out"> Money out</label>
+      </div>
+    </fieldset>
+    <div class="tablewrap">
+      <table id="movementTable">
+        <caption id="tableCaption"></caption>
+        <thead><tr id="movementHead"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="emptyNote" hidden>No movement to show.</div>
+    </div>
+  </div>
+
+  <!-- The invoice table -->
+  <div id="invoices" hidden>
+    <h2>Invoices</h2>
+    <div class="tiles" style="grid-template-columns: repeat(auto-fit, minmax(170px, 260px));">
+      <div class="tile"><span class="n" id="tInvCount">0</span><span class="l">Invoices read</span></div>
+      <div class="tile"><span class="n" id="tInvTotal">0.00</span><span class="l">Total due</span><span class="s">Sum of amount_due, before any payment</span></div>
+    </div>
+    <ul class="notes" id="invoiceNotes"></ul>
+    <div class="tablewrap" style="margin-top:12px">
+      <table id="invoiceTable">
+        <caption id="invoiceCaption"></caption>
+        <thead><tr id="invoiceHead"></tr></thead>
+        <tbody id="invoiceBody"></tbody>
+      </table>
+      <div class="empty" id="invoiceEmptyNote" hidden>No invoice to show.</div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Counted = status BOOKED, currency EUR, a readable amount, and an id that is not in conflict. A payment received is a counted movement with money in. The verdicts follow the six rules pasted when the tool was built; they are listed in the comment at the top of this file.</p>
+    <p>Known limit: a refund (money out) is not linked to an amount paid too much. A person decides.</p>
+    <p>Invented data. The company, the clients, the payments and the invoices are fictional, written for this training. Not for real data.</p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+/* ---------- The data lives in memory only. Nothing is written anywhere. ---------- */
+var state = { bankLoaded: false, rows: [], envelope: {}, direction: "all",
+              invoicesLoaded: false, invoices: [], invoiceProblems: [], showStillDue: false };
+function byId(id) { return document.getElementById(id); }
+
+function showMessage(text, isError, boxId) {
+  var m = byId(boxId || "message"); m.textContent = text; m.className = "message" + (isError ? " error" : "");
+  m.setAttribute("role", isError ? "alert" : "status");
+}
+function isBlank(v) { return v === null || v === undefined || (typeof v === "string" && v.trim() === ""); }
+
+/* ================= PART 1: the bank file (JSON) ================= */
+// Two rows are "identical" when every field has the same value.
+function fingerprint(tx) {
+  var keys = Object.keys(tx).sort(), copy = {};
+  keys.forEach(function (k) { copy[k] = tx[k]; });
+  return JSON.stringify(copy);
+}
+
+function loadBankText(text, sourceName) {
+  var data;
+  if (text.trim() === "") { return showMessage("This file is empty: there is nothing to read.", true); }
+  try { data = JSON.parse(text); }
+  catch (e) { return showMessage("I cannot read this as JSON. Check that you opened a bank-movements file (.json) and that the text is complete.", true); }
+  if (!data || typeof data !== "object" || !Array.isArray(data.transactions)) {
+    return showMessage('I read the JSON, but found no list named "transactions" in it. This box only reads a bank-movements file with that list.', true);
+  }
+
+  // Step 1: one working row per line of the file, in the order of the file.
+  var rows = data.transactions.map(function (tx, index) {
+    var ok = tx && typeof tx === "object" && !Array.isArray(tx);
+    return { position: index + 1, tx: ok ? tx : {}, readable: ok, flags: [], counted: false, pending: false };
+  });
+
+  // Step 2: group rows that share a transaction_id.
+  var groups = {};
+  rows.forEach(function (r) {
+    if (!r.readable || isBlank(r.tx.transaction_id)) { return; }
+    var id = String(r.tx.transaction_id);
+    (groups[id] = groups[id] || []).push(r);
+  });
+
+  // Step 3: decide, row by row, whether it is counted. Every reason is written in the Flag column.
+  rows.forEach(function (r) {
+    var tx = r.tx, countable = true;
+    if (!r.readable) { r.flags.push({ text: "not a movement — not counted", hard: true }); return; }
+    if (isBlank(tx.transaction_id)) { r.flags.push({ text: "no transaction_id — not counted", hard: true }); countable = false; }
+    if (typeof tx.signed_amount !== "number" || !isFinite(tx.signed_amount)) { r.flags.push({ text: "amount not readable — not counted", hard: true }); countable = false; }
+
+    if (!isBlank(tx.transaction_id)) {
+      var group = groups[String(tx.transaction_id)];
+      var prints = group.map(function (g) { return fingerprint(g.tx); });
+      var distinct = prints.filter(function (p, i) { return prints.indexOf(p) === i; });
+      if (distinct.length > 1) {
+        r.flags.push({ text: "same id, different content — not counted", hard: true }); countable = false;
+      } else if (group.indexOf(r) > 0) {
+        r.flags.push({ text: "repeated — counted once (row " + group[0].position + ")", hard: false }); countable = false; r.repeated = true;
+      }
+    }
+
+    if (tx.status === "PENDING") { r.pending = true; r.flags.push({ text: "PENDING — not counted", hard: false }); countable = false; }
+    else if (tx.status !== "BOOKED") { r.flags.push({ text: "status not BOOKED — not counted", hard: true }); countable = false; }
+
+    if (isBlank(tx.currency)) { r.flags.push({ text: "no currency — not counted", hard: true }); countable = false; }
+    else if (tx.currency !== "EUR") { r.flags.push({ text: "currency outside scope (" + tx.currency + ") — not counted", hard: true }); countable = false; }
+
+    r.counted = countable;
+  });
+
+  state.bankLoaded = true; state.rows = rows; state.envelope = data;
+  showMessage("Read " + sourceName + ": " + rows.length + " row" + (rows.length === 1 ? "" : "s") + ".", false);
+  render();
+}
+
+/* Amounts are added in cents to avoid rounding surprises. */
+function cents(amount) { return Math.round(amount * 100); }
+function bankTotals() {
+  var t = { read: state.rows.length, counted: 0, moneyIn: 0, moneyOut: 0, pending: 0, repeated: 0, conflict: 0, currency: 0, other: 0 };
+  state.rows.forEach(function (r) {
+    if (r.counted) {
+      t.counted += 1;
+      var c = cents(r.tx.signed_amount);
+      if (c >= 0) { t.moneyIn += c; } else { t.moneyOut += c; }
+      return;
+    }
+    var texts = r.flags.map(function (f) { return f.text; }).join(" | ");
+    if (/same id, different content/.test(texts)) { t.conflict += 1; }
+    else if (/currency outside scope/.test(texts)) { t.currency += 1; }
+    else if (r.pending) { t.pending += 1; }
+    else if (r.repeated) { t.repeated += 1; }
+    else { t.other += 1; }
+  });
+  t.net = t.moneyIn + t.moneyOut;
+  return t;
+}
+
+/* ================= PART 2: the invoice list (CSV) ================= */
+// A CSV is a table saved as plain text: first line = column names, then one line per row.
+function parseCsv(text) {
+  var lines = [], line = [], value = "", inQuotes = false, i, ch;
+  text = text.replace(/^﻿/, "");
+  for (i = 0; i < text.length; i += 1) {
+    ch = text[i];
+    if (inQuotes) {
+      if (ch === '"' && text[i + 1] === '"') { value += '"'; i += 1; }
+      else if (ch === '"') { inQuotes = false; }
+      else { value += ch; }
+    } else if (ch === '"') { inQuotes = true; }
+    else if (ch === ",") { line.push(value); value = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") { i += 1; }
+      line.push(value); value = ""; lines.push(line); line = [];
+    } else { value += ch; }
+  }
+  if (value !== "" || line.length) { line.push(value); lines.push(line); }
+  // A line with nothing on it is not a row.
+  return lines.filter(function (l) { return l.some(function (v) { return v.trim() !== ""; }); });
+}
+
+function loadInvoiceText(text, sourceName) {
+  var box = "invoiceMessage";
+  if (text.trim() === "") { return showMessage("This file is empty: there is nothing to read.", true, box); }
+  var lines = parseCsv(text);
+  if (lines.length === 0) { return showMessage("This file is empty: there is nothing to read.", true, box); }
+  var header = lines[0].map(function (h) { return h.trim(); });
+  var col = { invoice: header.indexOf("invoice"), client: header.indexOf("client"), due: header.indexOf("due_date"), amount: header.indexOf("amount_due") };
+  if (col.invoice < 0 || col.amount < 0) {
+    return showMessage('I found no columns named "invoice" and "amount_due" on the first line. This box only reads the invoice list (.csv).', true, box);
+  }
+  var invoices = [], problems = [], seen = {};
+  lines.slice(1).forEach(function (cells, index) {
+    var lineNumber = index + 2;
+    var id = (cells[col.invoice] || "").trim();
+    var rawAmount = (cells[col.amount] || "").trim();
+    if (id === "") { problems.push("Line " + lineNumber + ": no invoice number — not read."); return; }
+    if (seen[id]) { problems.push("Line " + lineNumber + ": invoice " + id + " is listed twice — the second line is not read."); return; }
+    // An amount must look like 1089.00. A comma or a text is refused, never guessed.
+    if (!/^\d+(\.\d{1,2})?$/.test(rawAmount)) { problems.push("Line " + lineNumber + ": amount_due \"" + rawAmount + "\" of invoice " + id + " is not a number such as 1089.00 — not read."); return; }
+    seen[id] = true;
+    invoices.push({ id: id, client: col.client >= 0 ? (cells[col.client] || "").trim() : "", dueDate: col.due >= 0 ? (cells[col.due] || "").trim() : "", amountDue: cents(Number(rawAmount)) });
+  });
+  state.invoicesLoaded = true; state.invoices = invoices; state.invoiceProblems = problems;
+  showMessage("Read " + sourceName + ": " + invoices.length + " invoice" + (invoices.length === 1 ? "" : "s") + ".", false, box);
+  render();
+}
+
+/* ================= PART 3: the cross-check, by the six rules ================= */
+// Rule 2: which invoice numbers of the invoice file are written in this remittance, in the order written.
+function invoicesNamedIn(remittance, invoices) {
+  var text = isBlank(remittance) ? "" : String(remittance), found = [];
+  invoices.forEach(function (inv) {
+    var from = 0, at;
+    while ((at = text.indexOf(inv.id, from)) >= 0) {
+      var next = text.charAt(at + inv.id.length), before = at > 0 ? text.charAt(at - 1) : "";
+      // A number must stand alone: a shorter number must not match inside a longer one.
+      if (!/[0-9A-Za-z]/.test(next) && !/[0-9A-Za-z]/.test(before)) { found.push({ at: at, inv: inv }); break; }
+      from = at + 1;
+    }
+  });
+  found.sort(function (a, b) { return a.at - b.at; });
+  return found.map(function (f) { return f.inv; });
+}
+
+function crossCheck() {
+  var result = { applied: 0, over: 0, unmatched: 0, stillDue: 0, moneyIn: 0, payments: 0, ledger: [], byRow: new Map() };
+  // What is left on each invoice starts at amount_due.
+  var ledger = state.invoices.map(function (inv) { return { inv: inv, left: inv.amountDue, paid: 0, over: 0, by: [] }; });
+  var entryOf = new Map(); ledger.forEach(function (e) { entryOf.set(inv_key(e.inv), e); });
+  function inv_key(inv) { return inv.id; }
+
+  // Rule 1: only counted movements (BOOKED, EUR, each id once) with money in.
+  var payments = state.rows.filter(function (r) { return r.counted && cents(r.tx.signed_amount) > 0; });
+  // Rule 3: in date order. Same date: the order of the file.
+  payments = payments.slice().sort(function (a, b) {
+    var da = String(a.tx.booking_date || ""), db = String(b.tx.booking_date || "");
+    if (da !== db) { return da < db ? -1 : 1; }
+    return a.position - b.position;
+  });
+
+  payments.forEach(function (r) {
+    var amount = cents(r.tx.signed_amount), rest = amount;
+    var named = invoicesNamedIn(r.tx.remittance, state.invoices);
+    var outcome = { pays: [], verdict: "", kind: "" };
+    result.moneyIn += amount; result.payments += 1;
+
+    if (named.length === 0) {
+      // Guess nothing.
+      outcome.verdict = "No invoice found"; outcome.kind = "none";
+      result.unmatched += amount;
+    } else {
+      named.forEach(function (inv) {
+        var e = entryOf.get(inv_key(inv));
+        var part = Math.min(rest, e.left);          // fill this invoice up to what is still due on it
+        e.left -= part; e.paid += part; rest -= part;
+        if (part > 0) { e.by.push(String(r.tx.transaction_id)); }
+        outcome.pays.push({ id: inv.id, dueBefore: e.left + part, applied: part });
+      });
+      result.applied += amount - rest;
+      // Rule 4: one verdict for the whole payment, after its last invoice.
+      var leftOnNamed = named.reduce(function (sum, inv) { return sum + entryOf.get(inv_key(inv)).left; }, 0);
+      if (rest > 0) {
+        outcome.verdict = "Too much: " + money(rest) + " over"; outcome.kind = "over";
+        result.over += rest;
+        var last = entryOf.get(inv_key(named[named.length - 1]));
+        last.over += rest; if (last.by.indexOf(String(r.tx.transaction_id)) < 0) { last.by.push(String(r.tx.transaction_id)); }
+      } else if (leftOnNamed > 0) {
+        outcome.verdict = "Part payment: " + money(leftOnNamed) + " left"; outcome.kind = "part";
+      } else {
+        outcome.verdict = "Exact"; outcome.kind = "exact";
+      }
+    }
+    result.byRow.set(r, outcome);
+  });
+
+  // Rule 5 and rule 6: an invoice never goes below 0; still due = the sum of what is left.
+  ledger.forEach(function (e) { result.stillDue += e.left; });
+  result.ledger = ledger;
+  return result;
+}
+
+/* ================= Showing it ================= */
+function money(c) {
+  var sign = c < 0 ? "−" : "", abs = Math.abs(c);
+  var whole = String(Math.floor(abs / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return sign + whole + "." + ("0" + (abs % 100)).slice(-2);
+}
+function shown(v) { return isBlank(v) ? "—" : String(v); }
+function cell(tr, text, className) { var td = document.createElement("td"); td.textContent = text; if (className) { td.className = className; } tr.appendChild(td); return td; }
+function headCell(tr, text, className) { var th = document.createElement("th"); th.scope = "col"; th.textContent = text; if (className) { th.className = className; } tr.appendChild(th); }
+function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+function directionOf(r) {
+  var a = r.tx.signed_amount;
+  if (typeof a !== "number" || !isFinite(a)) { return "none"; }
+  return a >= 0 ? "in" : "out";
+}
+
+function render() {
+  var both = state.bankLoaded && state.invoicesLoaded;
+  var cross = both ? crossCheck() : null;
+  var t = state.bankLoaded ? bankTotals() : null;
+
+  /* ----- bank totals ----- */
+  byId("results").hidden = !state.bankLoaded;
+  if (state.bankLoaded) {
+    byId("tRead").textContent = String(t.read);
+    byId("tCounted").textContent = String(t.counted);
+    byId("tIn").textContent = money(t.moneyIn);
+    byId("tOut").textContent = money(t.moneyOut);
+    byId("tNet").textContent = money(t.net);
+    var env = state.envelope;
+    byId("tCoverage").textContent = (!isBlank(env.coverage_from) && !isBlank(env.coverage_to)) ? "Coverage " + env.coverage_from + " to " + env.coverage_to : "Coverage not stated in the file";
+    var notes = byId("notes"); notes.textContent = "";
+    var note = function (text) { var li = document.createElement("li"); li.textContent = text; notes.appendChild(li); };
+    if (t.pending) { note(plural(t.pending, "PENDING row") + " not counted."); }
+    if (t.repeated) { note(plural(t.repeated, "repeated row") + " counted once."); }
+    if (t.conflict) { note(plural(t.conflict, "row") + " with the same id and different content: not counted. A person decides which one stands."); }
+    if (t.currency) { note(plural(t.currency, "row") + " in a currency outside the scope (EUR only): not counted."); }
+    if (t.other) { note(plural(t.other, "row") + " not counted for another reason: see the Flag column."); }
+    if (env.has_more === true) { note("The file says has_more = true: this is not the whole collection. The totals are partial."); }
+  }
+
+  /* ----- cross-check totals ----- */
+  byId("crossResults").hidden = !both;
+  var hint = byId("crossHint");
+  hint.hidden = both || (!state.bankLoaded && !state.invoicesLoaded);
+  if (state.bankLoaded && !state.invoicesLoaded) { hint.textContent = "Open the invoice list (box 2) to get a verdict on each payment received."; }
+  if (!state.bankLoaded && state.invoicesLoaded) { hint.textContent = "Open the bank file (box 1) to get a verdict on each payment received."; }
+  if (both) {
+    byId("tApplied").textContent = money(cross.applied);
+    byId("tOver").textContent = money(cross.over);
+    byId("tUnmatched").textContent = money(cross.unmatched);
+    byId("tStillDue").textContent = money(cross.stillDue);
+    var open = cross.ledger.filter(function (e) { return e.left > 0; });
+    byId("tStillDueSub").textContent = "Across " + plural(open.length, "invoice") + ". Click to " + (state.showStillDue ? "hide" : "see") + " them.";
+    // The control of rule 6, checked against the bank total computed in part 1.
+    var sum = cross.applied + cross.over + cross.unmatched, control = byId("control");
+    var okControl = sum === t.moneyIn;
+    control.textContent = "Control: applied " + money(cross.applied) + " + paid too much " + money(cross.over) + " + not matched " + money(cross.unmatched) +
+      " = " + money(sum) + ". Money in: " + money(t.moneyIn) + ". " + (okControl ? "They are equal." : "THEY DIFFER: do not use these totals.") +
+      " " + plural(cross.payments, "payment") + " received.";
+    control.className = "control" + (okControl ? "" : " bad");
+    // Behind "still due".
+    byId("stillDueBtn").setAttribute("aria-expanded", state.showStillDue ? "true" : "false");
+    byId("stillDueDetail").hidden = !state.showStillDue;
+    byId("stillDueTitle").textContent = 'Invoices behind "Still due": ' + plural(open.length, "invoice");
+    var sBody = byId("stillDueBody"); sBody.textContent = "";
+    var openSum = 0;
+    open.forEach(function (e) {
+      var tr = document.createElement("tr");
+      cell(tr, e.inv.id); cell(tr, shown(e.inv.client)); cell(tr, money(e.left), "num");
+      openSum += e.left; sBody.appendChild(tr);
+    });
+    byId("stillDueSum").textContent = money(openSum);
+  }
+
+  /* ----- movements table ----- */
+  byId("movements").hidden = !state.bankLoaded;
+  if (state.bankLoaded) {
+    var head = byId("movementHead"); head.textContent = "";
+    headCell(head, "Booking date"); headCell(head, "Id"); headCell(head, "Counterparty"); headCell(head, "Remittance");
+    headCell(head, "Amount", "num"); headCell(head, "Status"); headCell(head, "Flag");
+    if (both) { headCell(head, "Pays"); headCell(head, "Verdict"); }
+
+    var rows = state.rows.filter(function (r) { return state.direction === "all" || directionOf(r) === state.direction; });
+    var countedShown = rows.filter(function (r) { return r.counted; }).length;
+    var tbody = byId("tbody"); tbody.textContent = "";
+    rows.forEach(function (r) {
+      var tx = r.tx, tr = document.createElement("tr");
+      if (!r.counted) { tr.className = "notcounted" + (r.pending ? " pending" : ""); }
+      cell(tr, shown(tx.booking_date));
+      cell(tr, shown(tx.transaction_id)).style.whiteSpace = "nowrap";
+      cell(tr, shown(tx.counterparty_label));
+      cell(tr, shown(tx.remittance));
+      var amountText = (typeof tx.signed_amount === "number" && isFinite(tx.signed_amount)) ? money(cents(tx.signed_amount)) + " " + shown(tx.currency) : shown(tx.signed_amount);
+      cell(tr, amountText, "num");
+      cell(tr, shown(tx.status));
+      var flagCell = cell(tr, "");
+      r.flags.forEach(function (f, i) {
+        if (i) { flagCell.appendChild(document.createElement("br")); }
+        var span = document.createElement("span"); span.className = "flag" + (f.hard ? "" : " soft"); span.textContent = f.text;
+        flagCell.appendChild(span);
+      });
+      if (both) {
+        var outcome = cross.byRow.get(r);
+        var paysCell = cell(tr, ""), verdictCell = cell(tr, "");
+        paysCell.className = "pays"; verdictCell.className = "verdictcell";
+        if (outcome) {
+          outcome.pays.forEach(function (p, i) {
+            if (i) { paysCell.appendChild(document.createElement("br")); }
+            var line = document.createElement("span"); line.className = "payline";
+            line.textContent = p.id + ": " + money(p.applied) + " of " + money(p.dueBefore) + " due";
+            paysCell.appendChild(line);
+          });
+          var v = document.createElement("span"); v.className = "verdict " + outcome.kind; v.textContent = outcome.verdict;
+          verdictCell.appendChild(v);
+        }
+      }
+      tbody.appendChild(tr);
+    });
+    var label = state.direction === "all" ? "All directions" : (state.direction === "in" ? "Money in" : "Money out");
+    byId("tableCaption").textContent = label + ": " + plural(countedShown, "counted movement") + " shown" +
+      (rows.length > countedShown ? ", plus " + plural(rows.length - countedShown, "row") + " not counted (grey)" : "") + "." +
+      (both ? " Money out and rows not counted carry no verdict." : "");
+    byId("emptyNote").hidden = rows.length > 0;
+  }
+
+  /* ----- invoice table ----- */
+  byId("invoices").hidden = !state.invoicesLoaded;
+  if (state.invoicesLoaded) {
+    var totalDue = state.invoices.reduce(function (s, inv) { return s + inv.amountDue; }, 0);
+    byId("tInvCount").textContent = String(state.invoices.length);
+    byId("tInvTotal").textContent = money(totalDue);
+    var iNotes = byId("invoiceNotes"); iNotes.textContent = "";
+    state.invoiceProblems.forEach(function (text) { var li = document.createElement("li"); li.className = "flag"; li.textContent = text; iNotes.appendChild(li); });
+
+    var iHead = byId("invoiceHead"); iHead.textContent = "";
+    headCell(iHead, "Invoice"); headCell(iHead, "Client"); headCell(iHead, "Due date"); headCell(iHead, "Amount due", "num");
+    if (both) { headCell(iHead, "Paid by"); headCell(iHead, "Applied", "num"); headCell(iHead, "Still due", "num"); headCell(iHead, "State"); }
+    var iBody = byId("invoiceBody"); iBody.textContent = "";
+    var entries = both ? cross.ledger : state.invoices.map(function (inv) { return { inv: inv }; });
+    entries.forEach(function (e) {
+      var tr = document.createElement("tr");
+      tr.setAttribute("data-invoice", e.inv.id);
+      cell(tr, e.inv.id).style.whiteSpace = "nowrap";
+      cell(tr, shown(e.inv.client)); cell(tr, shown(e.inv.dueDate)); cell(tr, money(e.inv.amountDue), "num");
+      if (both) {
+        cell(tr, e.by.length ? e.by.join(", ") : "—");
+        cell(tr, money(e.paid), "num");
+        cell(tr, money(e.left), "num due");
+        cell(tr, e.over > 0 ? "Paid too much: " + money(e.over) + " over" : (e.left === 0 ? "Paid in full" : (e.paid > 0 ? "Part paid" : "Not paid")));
+      }
+      iBody.appendChild(tr);
+    });
+    byId("invoiceCaption").textContent = plural(state.invoices.length, "invoice") + ", total due " + money(totalDue) + (both ? ". Still due after the payments received: " + money(cross.stillDue) + "." : ".");
+    byId("invoiceEmptyNote").hidden = state.invoices.length > 0;
+  }
+}
+
+/* ================= Buttons ================= */
+function wireFile(inputId, loader, boxId) {
+  byId(inputId).addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) { return; }
+    var reader = new FileReader();
+    reader.onload = function () { loader(String(reader.result), file.name); };
+    reader.onerror = function () { showMessage("I could not open this file.", true, boxId); };
+    reader.readAsText(file, "utf-8");
+    e.target.value = "";   // so the same file can be opened again after you changed it in Notepad
+  });
+}
+wireFile("fileInput", loadBankText, "message");
+wireFile("invoiceInput", loadInvoiceText, "invoiceMessage");
+byId("pasteBtn").addEventListener("click", function () {
+  var text = byId("pasteBox").value;
+  if (text.trim() === "") { return showMessage("The paste box is empty.", true); }
+  loadBankText(text, "the pasted text");
+});
+byId("invoicePasteBtn").addEventListener("click", function () {
+  var text = byId("invoicePasteBox").value;
+  if (text.trim() === "") { return showMessage("The paste box is empty.", true, "invoiceMessage"); }
+  loadInvoiceText(text, "the pasted text");
+});
+byId("directionChoices").addEventListener("change", function (e) { state.direction = e.target.value; render(); });
+byId("stillDueBtn").addEventListener("click", function () { state.showStillDue = !state.showStillDue; render(); });
+</script>
+</body>
+</html>

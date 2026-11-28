@@ -1,0 +1,22 @@
+TOOL CARD
+
+Who owns this tool on Monday? One card per tool. Keep it next to the file. No card, no reuse.
+
+Tool (file name and version):
+
+1. What it is for:
+
+2. One known limit:
+
+3. Owner (a person, not "the AI"):
+
+
+If you have time
+
+Checked against (which file, which figures):
+
+Assistant and date:
+
+The brief (Input / Shows / One action / Never / Done when):
+
+Where the prompts are kept:

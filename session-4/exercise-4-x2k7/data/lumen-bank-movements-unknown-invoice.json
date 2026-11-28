@@ -1,0 +1,20 @@
+{
+  "coverage_from": "2026-10-01",
+  "coverage_to": "2026-10-27",
+  "has_more": false,
+  "next_cursor": null,
+  "transactions": [
+    {"transaction_id": "TX-8861", "account_id": "BANK-OPER-01", "booking_date": "2026-10-02", "value_date": "2026-10-02", "signed_amount": 605.00, "currency": "EUR", "status": "BOOKED", "remittance": "FAC-2026-00291", "counterparty_label": "Client test A"},
+    {"transaction_id": "TX-8864", "account_id": "BANK-OPER-01", "booking_date": "2026-10-09", "value_date": "2026-10-09", "signed_amount": 1210.00, "currency": "EUR", "status": "BOOKED", "remittance": "FAC-2026-00294", "counterparty_label": "Client test B"},
+    {"transaction_id": "TX-8866", "account_id": "BANK-OPER-01", "booking_date": "2026-10-14", "value_date": "2026-10-14", "signed_amount": 100.00, "currency": "EUR", "status": "BOOKED", "remittance": "Acompte FAC-2026-00297", "counterparty_label": "Client test C"},
+    {"transaction_id": "TX-8869", "account_id": "BANK-OPER-01", "booking_date": "2026-10-19", "value_date": "2026-10-19", "signed_amount": -12.50, "currency": "EUR", "status": "BOOKED", "remittance": "Frais de tenue de compte", "counterparty_label": "Banque"},
+    {"transaction_id": "TX-8872", "account_id": "BANK-OPER-01", "booking_date": "2026-10-22", "value_date": "2026-10-22", "signed_amount": 600.00, "currency": "EUR", "status": "BOOKED", "remittance": "FAC-2026-00318", "counterparty_label": "Atelier Vermeil SRL"},
+    {"transaction_id": "TX-8873", "account_id": "BANK-OPER-01", "booking_date": "2026-10-23", "value_date": "2026-10-23", "signed_amount": -242.00, "currency": "EUR", "status": "BOOKED", "remittance": "PB-2026-781", "counterparty_label": "Papier & Bureau SRL"},
+    {"transaction_id": "TX-8873", "account_id": "BANK-OPER-01", "booking_date": "2026-10-23", "value_date": "2026-10-23", "signed_amount": -242.00, "currency": "EUR", "status": "BOOKED", "remittance": "PB-2026-781", "counterparty_label": "Papier & Bureau SRL"},
+    {"transaction_id": "TX-8874", "account_id": "BANK-OPER-01", "booking_date": "2026-10-23", "value_date": "2026-10-23", "signed_amount": -121.00, "currency": "EUR", "status": "BOOKED", "remittance": "Remboursement trop-perçu FAC-2026-00294", "counterparty_label": "Client test B"},
+    {"transaction_id": "TX-8876", "account_id": "BANK-OPER-01", "booking_date": "2026-10-26", "value_date": "2026-10-26", "signed_amount": 868.00, "currency": "EUR", "status": "BOOKED", "remittance": "FAC-2026-00297 + FAC-2026-00311", "counterparty_label": "Client test C"},
+    {"transaction_id": "TX-8877", "account_id": "BANK-OPER-01", "booking_date": "2026-10-26", "value_date": "2026-10-26", "signed_amount": 812.00, "currency": "EUR", "status": "BOOKED", "remittance": "FAC-2026-00999", "counterparty_label": "Client test E"},
+    {"transaction_id": "TX-8879", "account_id": "BANK-OPER-01", "booking_date": "2026-10-27", "value_date": "2026-10-27", "signed_amount": 2420.00, "currency": "EUR", "status": "PENDING", "remittance": "FAC-2026-00301", "counterparty_label": "Client test A"},
+    {"transaction_id": "TX-8880", "account_id": "BANK-OPER-01", "booking_date": "2026-10-27", "value_date": "2026-10-27", "signed_amount": 968.00, "currency": "EUR", "status": "PENDING", "remittance": "FAC-2026-00320", "counterparty_label": "Client test D"}
+  ]
+}

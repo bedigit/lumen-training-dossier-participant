@@ -1,0 +1,14 @@
+Design guidance for a page I use at work. Follow all of it.
+
+1. One clear hierarchy: the title first, then the list, then the detail panel. The eye must know where to start.
+2. Two or three text sizes, no more. Use weight (bold or regular) before you add a size.
+3. One accent colour, used for what I can click and for the selected row. Everything else stays neutral.
+4. Show a status with a word and a colour together, never with colour alone.
+5. Give the content room: generous spacing between rows, between blocks and around the panel.
+6. Make the table easy to read: left-align text, right-align amounts, keep the decimals lined up.
+7. Use system fonts only. Load nothing from another site.
+8. No decoration without a meaning: no icon, shadow, gradient or animation that says nothing.
+9. Keep enough contrast between text and background to read it on a projector.
+10. Buttons look like buttons, and the main one is easy to spot.
+11. The banner stays on top and stays easy to read.
+12. Keep every text and every figure exactly as it is. Change the look only.

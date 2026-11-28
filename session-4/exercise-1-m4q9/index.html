@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Exercise 1 — Your first mockup</title>
+<style>
+:root{--bg:#F7F5F0;--card:#FFFDF9;--ink:#14213D;--soft:#3D4A5C;--mute:#6B7585;
+--line:#E2DDD2;--accent:#A94E17;--accent2:#E07A2F;--code:#EDEAE2}
+@media (prefers-color-scheme:dark){:root{--bg:#10192E;--card:#18233D;--ink:#F2EFE8;
+--soft:#C9D1DE;--mute:#93A0B4;--line:#2C3A58;--accent:#F0A368;--accent2:#E07A2F;--code:#22304F}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:17px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:820px;margin:0 auto;padding:40px 16px 64px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent)}
+h1{font:600 34px/1.15 "Space Grotesk",system-ui,sans-serif;margin:8px 0 24px}
+h2{font:600 23px/1.25 "Space Grotesk",system-ui,sans-serif;margin:36px 0 12px}
+h3{font-size:18px;margin:28px 0 8px}
+p,li{color:var(--soft)} strong{color:var(--ink)}
+a{color:var(--accent);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em;
+font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.pre{position:relative;margin:16px 0}
+pre{margin:0;background:#14213D;color:#F7F5F0;padding:20px;border-radius:12px;
+overflow-x:auto;white-space:pre-wrap;font-size:14.5px;line-height:1.55}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.copy{position:absolute;top:10px;right:10px;border:0;border-radius:8px;padding:6px 12px;
+background:var(--accent2);color:#14213D;font:600 13px system-ui,sans-serif;cursor:pointer}
+.table{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{background:#14213D;color:#F7F5F0;text-align:left;padding:10px 12px}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
+ul.check{list-style:none;padding-left:0}
+ul.check li{padding-left:30px;position:relative;margin:6px 0}
+ul.check li:before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;
+border:2px solid var(--accent);border-radius:4px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">AI for Business &amp; Functional Analysts · Session 4</p>
+<h1>Exercise 1 — Your first mockup</h1>
+<p><strong>Time:</strong> 22 minutes, on your own laptop. Moderators walk around: call one as soon as you are stuck.</p>
+<p>On your own laptop. Everything you need is on this page and in this folder. Nothing from earlier sessions is required.</p>
+<p><strong>Goal:</strong> make a screen idea visible and clickable before anything real exists.</p>
+<p><strong>What you take away:</strong> "I can turn a screen idea into a clickable page in 20 minutes."</p>
+<h2>Before you start</h2>
+<ol><li>Download <code>session-4-files.zip</code> from the start page.</li><li>Right-click the zip &gt; Extract all. Work in the extracted folder, never inside the zip.</li><li>Open this exercise's folder: <code>exercise-1-first-mockup</code>.</li><li>A <code>.txt</code>, <code>.json</code> or <code>.csv</code> file: right-click &gt; Open with &gt; Notepad (Mac: TextEdit). Do not double-click a <code>.csv</code>: it opens Excel. If Excel asks to save, say No.</li></ol>
+<h2>Brief</h2>
+<p>You are the analyst for a small company's invoicing app. Nobody has drawn the screen where someone sees which invoice a payment pays.</p>
+<p>Build a mockup for yourself, to understand it. A mockup shows; it computes nothing.</p>
+<p>Two habits you already have are at work here:</p>
+<ul><li><strong>Session 1: give the source and forbid the rest.</strong> The data sheet below is the only source. The brief says so: "Show nothing that is not on it."</li><li><strong>Session 2: ask with a structure. Today's structure has five lines.</strong> Input / Shows / One action / Never / Done when.</li></ul>
+<p>All prompts are supplied. You copy, you paste, you check.</p>
+<h2>Words on this page</h2>
+<ul><li><strong>HTML file.</strong> An HTML file is a text file your browser opens as a page. Ours holds everything inside one file: it works offline, installs nothing and sends nothing. Double-click it and it opens.</li><li><strong>Artifact (or canvas):</strong> the page panel the assistant opens next to the chat.</li><li><strong>Code block:</strong> a grey box of text with a copy button.</li><li><strong>Remittance:</strong> the free text the payer wrote with the payment.</li></ul>
+<h2>What you need</h2>
+<ul><li>The assistant you already use, logged in.</li><li>The data sheet. It is printed below, and it is also in this folder as <a href="mockup-data.txt" download>mockup-data.txt</a>.</li></ul>
+<p><strong>Mockup data sheet</strong> (copy the whole block):</p>
+<pre><code>Mockup data sheet
+
+This sheet is the only source.
+All amounts in EUR. Invented data.
+
+Six payments received. One line per payment.
+Columns: Payment | Date | From | Amount | Pays | Should show
+
+TX-8861 | 2026-10-02 | Client test A | 605.00 | FAC-2026-00291, 605.00 due | Exact
+TX-8864 | 2026-10-09 | Client test B | 1,210.00 | FAC-2026-00294, 1,089.00 due | Too much: 121.00 over
+TX-8866 | 2026-10-14 | Client test C | 100.00 | FAC-2026-00297, 363.00 due | Part payment: 263.00 left
+TX-8872 | 2026-10-22 | Atelier Vermeil SRL | 600.00 | FAC-2026-00318, 1,089.00 due | Part payment: 489.00 left
+TX-8876 | 2026-10-26 | Client test C | 868.00 | Two invoices: FAC-2026-00297 (263.00 left) + FAC-2026-00311 (605.00 due) | Exact
+TX-8877 | 2026-10-26 | Client test E | 812.00 | FAC-2026-00314, 815.00 due | Part payment: 3.00 left</code></pre>
+<p>How to read one line: payment TX-8877 came from Client test E on 26 October. It is 812.00. It pays invoice FAC-2026-00314, on which 815.00 was due. The screen should show "Part payment: 3.00 left".</p>
+<h2>Prompts</h2>
+<p><strong>Prompt 1.</strong> Paste it, then paste the data sheet under it, then send.</p>
+<pre><code>I am a business analyst. I want a mockup for myself, to understand a screen before anyone builds it. It is not a product.
+Build nothing yet. Here is my brief:
+- Input: only the data sheet below. Show nothing that is not on it.
+- Shows: a list of the six payments received. When I click one, a panel shows the invoice(s) it pays and the text of the &quot;Should show&quot; column.
+- One action: two buttons in the panel, &quot;Confirm&quot; and &quot;Set aside&quot;. Each changes the label of the row and a counter &quot;n of 6 handled&quot;. A row counts once, whatever I click.
+- Never: compute on the amounts, save or send anything. Type the texts of the sheet as they are.
+- Done when: each row shows what the sheet says.
+Ask me your questions before you build, three at most, in one round. Then wait.</code></pre>
+<p><strong>Prompt 2.</strong> After you answered the questions.</p>
+<pre><code>Build it as an artifact: one self-contained HTML file, no external library, no font or image from another site, no storage. It must work offline once downloaded.
+Put a banner on top: &quot;MOCKUP — invented data — nothing is computed, saved or sent&quot;.</code></pre>
+<p><strong>Prompt 3.</strong> Each time you want a change. Replace the bracket with one sentence of your own.</p>
+<pre><code>I want one change: [one sentence].
+List what you will change and what will stay the same. Do not regenerate until I say go.</code></pre>
+<p>Then, once you agree with the list:</p>
+<pre><code>Go. Afterwards, tell me in plain words what you changed and what I should test.</code></pre>
+<h2>Steps</h2>
+<ol><li><strong>Brief (4 min).</strong> Open this page and the folder. Send prompt 1 with the data sheet under it. Answer the questions in one line each. What you do not know is "not decided".</li><li><strong>Build (5 min).</strong> Send prompt 2. Open the page panel. Click around.</li><li><strong>Check (5 min).</strong> Run the checklist below, in its order. Something is wrong? Fix one thing with prompt 3.</li><li><strong>Take it home (4 min).</strong> Click Download. The file is in your Downloads folder. Rename it (right-click &gt; Rename) to <code>matching-mockup-v1</code> — do not touch the ending if you see one. Double-click it: it opens in your browser. Click Confirm on one row. In the browser, press F5: the page is empty again (the counter is back to 0 of 6) because nothing is saved.</li><li><strong>Two questions (4 min).</strong> On paper, write two questions the mockup made you ask. Example: "who decides what happens to the 3.00?"</li></ol>
+<h2>If it does not work</h2>
+<ul><li><strong>Your assistant shows no page panel:</strong> ask for "the complete HTML file in one code block". Copy it into Notepad and save it as <code>matching-mockup-v1.html</code>. Windows: in "Save as type" choose "All files". Mac: in TextEdit choose Format &gt; Make Plain Text first.</li><li><strong>A button does nothing inside the assistant:</strong> download the file and open it from your PC.</li><li><strong>Two corrections failed in a row:</strong> go back to the last version that worked and ask for a smaller change.</li><li><strong>The assistant says you reached a usage limit:</strong> open the file in <code>if-stuck/</code> and continue with the checks. Checking a mockup you did not build is the same skill.</li><li><strong>No page after 10 minutes:</strong> open <a href="if-stuck/payment-matching-mockup-reference.html" download>if-stuck/payment-matching-mockup-reference.html</a> and do steps 3 to 5 on it.</li></ul>
+<h2>Check with the known answer</h2>
+<p>The known answer is the data sheet. Check in this order:</p>
+<ul class="check"><li>There are six rows.</li><li>Each "Should show" text matches the sheet, word for word.</li><li>TX-8876 lists two invoices: 263.00 + 605.00 = 868.00.</li><li>Confirm on one row: the counter says "1 of 6 handled".</li><li>Set aside on another row: the counter says "2 of 6 handled".</li><li>The same row clicked again does not raise the counter.</li><li>The banner is visible: "MOCKUP — invented data — nothing is computed, saved or sent".</li><li>Nothing is on screen that is not on the sheet.</li><li>After the download: the file opens from your PC, and F5 brings the counter back to 0 of 6.</li></ul>
+<h2>Bonus</h2>
+<p>With prompt 3, add a filter "only rows with a difference".</p>
+<p>Expected: 4 rows (TX-8864, TX-8866, TX-8872, TX-8877). The two "Exact" rows are hidden.</p>
+<p><strong>Nothing to hand in.</strong> Keep <code>matching-mockup-v1</code> and your two questions: you use both again this morning.</p>
+<p><em>Status of this page: the reference file was tested by its builder in headless Chrome (dated results are kept with the trainer). The prompts were not run in the Claude app or in Codex [to do before the session].</em></p>
+<footer>All data on this page is invented, written for this training.</footer>
+</main>
+<script>
+document.querySelectorAll('pre').forEach(function(pre){
+  var box=document.createElement('div');box.className='pre';
+  pre.parentNode.insertBefore(box,pre);box.appendChild(pre);
+  var b=document.createElement('button');b.className='copy';b.type='button';
+  var idle=document.documentElement.lang==='fr'?'Copier':'Copy';
+  var done=document.documentElement.lang==='fr'?'Copié':'Copied';
+  b.textContent=idle;
+  b.onclick=function(){navigator.clipboard.writeText(pre.innerText).then(function(){
+    b.textContent=done;setTimeout(function(){b.textContent=idle},1500)})};
+  box.appendChild(b);
+});
+</script>
+</body>
+</html>

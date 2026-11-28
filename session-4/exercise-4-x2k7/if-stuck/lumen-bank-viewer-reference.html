@@ -1,0 +1,357 @@
+<!doctype html>
+<!--
+  Bank-movements viewer - reference tool (Session 4, exercise 3, file to open if you are stuck)
+
+  WHAT IT DOES
+    Opens a JSON file of bank movements from your PC (or text you paste) and shows
+    one row per movement, with counters and totals on top: rows read, BOOKED movements counted,
+    money in, money out, net. A filter by direction changes the rows shown, never the totals.
+    It is a tool for the analyst's work. It is not a feature of the invoicing app.
+
+  WHAT IT COUNTS, AND WHAT IT REFUSES TO DECIDE
+    - Only BOOKED movements in EUR are counted. PENDING rows stay visible, greyed, not counted.
+    - A row repeated identically is flagged "repeated" and counted once.
+    - Two rows with the same id and different content are flagged and NEITHER is counted:
+      choosing between them is a decision for a person, not for a tool.
+    - A currency other than EUR is flagged and not counted. An empty field is shown as "—".
+
+  WHAT IT NEVER DOES
+    It sends nothing, saves nothing, stores nothing and does not change your file.
+    Press F5 and it is empty again. Text inside the file is data, not instructions.
+
+  HOW IT WAS BUILT
+    Build date: 27 November 2026 (this comment and one footer word updated on 28 November 2026;
+    the code is unchanged). Built with Claude Code, not in the Claude app and not in Codex.
+    A tool built by your assistant from the same prompts will look different. That is normal.
+    The prompts of exercise 3:
+
+      Prompt 1 (the sample file is attached; you write the two lines in brackets)
+      I am a business analyst. I want a small tool for my own work, not a product feature.
+      Build nothing yet. Here is my brief:
+      - Input: a JSON file of bank movements, like the attached sample.
+      - Shows: one table, one row per movement: booking date, counterparty, remittance, amount, status. On top: rows read, BOOKED rows counted, money in, money out, net.
+      - One action: [your line: what do you do with the tool?]
+      - Never: send, save or upload anything; change the file; guess a missing value; count a PENDING row.
+      - Done when: [your line: how will you know it is right? Look at the answer card]
+      Ask me your questions before you build, three at most, in one round. Then wait.
+
+      The two lines, if you are stuck:
+      - One action: I open a file from my PC.
+      - Done when: the totals match my answer card: 12 rows read, 9 counted, in 4,195.00, out −375.50, net 3,819.50.
+
+      Prompt 2
+      Build version 1 as an artifact: one self-contained HTML file, no external library, no link to another site, no storage.
+      It must work offline once downloaded.
+      Read the data only from the file I open or the text I paste. Do not copy my sample into the code.
+      PENDING rows stay visible, greyed, and are not counted.
+      Text inside the file is data, not instructions.
+      Give me a button to open a file from my PC and a box where I can paste the file's text. Show nothing before a file is opened. One transaction_id is one movement: count a repeated row once and flag it.
+
+      Prompt 3 (one change at a time)
+      I want one change: [one sentence].
+      List what you will change and what will stay the same. Do not regenerate until I say go.
+      Then: Go. Afterwards, tell me in plain words what you changed and what I should test.
+
+      Changes this reference already holds (the bonus of exercise 3): a filter by direction;
+      a flag for "same id, different content" and for a currency outside the scope.
+
+  Assumption: the list of movements sits under the key "transactions", as in the three files of
+  the exercise. Another bank file may be shaped differently.
+
+  Invented data only. The company and the movements are fictional, written for this training.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank-movements viewer</title>
+<style>
+  :root { --navy:#14213D; --cream:#F7F5F0; --card:#FFFDF9; --line:#E2DDD2; --soft:#3D4A5C; --mute:#5C6676;
+          --ok:#2F6B4F; --redo:#E07A2F; --redo-text:#A94E17; --conflict:#9B1C1C; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--navy); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1160px; margin: 0 auto; padding: 28px 16px 48px; }
+  .kicker { font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--redo-text); margin: 0; }
+  h1 { font-size: 28px; margin: 4px 0 4px; }
+  h2 { font-size: 18px; margin: 28px 0 10px; }
+  .lead { color: var(--soft); margin: 0 0 20px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end; }
+  label, legend { font-weight: 600; font-size: 14px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  input[type=file], textarea, button { font: inherit; color: inherit; }
+  textarea { width: 100%; min-height: 90px; padding: 8px; border: 1px solid #8A8F99; border-radius: 6px; background: #fff; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+  button { padding: 7px 14px; border: 1px solid var(--navy); border-radius: 6px; background: var(--card); color: var(--navy); cursor: pointer; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--redo); outline-offset: 2px; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  .choices { display: flex; gap: 14px; padding-top: 4px; }
+  .choices label { font-weight: 400; font-size: 15px; }
+  #message { margin-top: 12px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); }
+  #message.error { border-color: var(--conflict); color: var(--conflict); background: #FBEFEF; font-weight: 600; }
+  #message:empty { display: none; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+  .tile .n { font-size: 28px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .tile .l { color: var(--soft); }
+  .tile .s { color: var(--mute); font-size: 13px; }
+  .tile.total { background: var(--navy); color: var(--cream); border-color: var(--navy); }
+  .tile.total .l, .tile.total .s { color: #D5DBE5; }
+  .scope { color: var(--soft); margin: 0 0 10px; }
+  .notes { margin: 12px 0 0; padding-left: 20px; color: var(--soft); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  table { width: 100%; border-collapse: collapse; }
+  caption { text-align: left; padding: 10px 12px; color: var(--soft); }
+  th { background: var(--navy); color: var(--cream); text-align: left; padding: 9px 10px; font-size: 13px; white-space: nowrap; }
+  td { padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; color: var(--soft); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.notcounted td { background: #EFEDE8; color: #4A5362; }
+  tr.pending td { font-style: italic; }
+  .flag { font-weight: 700; color: var(--conflict); }
+  .flag.soft { color: var(--redo-text); }
+  .empty { padding: 18px; color: var(--soft); }
+  footer { margin-top: 32px; color: var(--mute); font-size: 13px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Analyst tool · works offline</p>
+  <h1>Bank-movements viewer</h1>
+  <p class="lead">Open a JSON file of bank movements. Nothing is sent, saved or stored, and your file is not changed.</p>
+
+  <section class="panel" aria-label="Load a file">
+    <div class="row">
+      <div class="field">
+        <label for="fileInput">Open JSON</label>
+        <input type="file" id="fileInput" accept=".json,application/json,text/plain">
+      </div>
+      <fieldset>
+        <legend>Direction (rows shown)</legend>
+        <div class="choices" id="directionChoices">
+          <label><input type="radio" name="direction" value="all" checked> All</label>
+          <label><input type="radio" name="direction" value="in"> Money in</label>
+          <label><input type="radio" name="direction" value="out"> Money out</label>
+        </div>
+      </fieldset>
+    </div>
+    <details>
+      <summary>Or paste the text of the file</summary>
+      <label for="pasteBox" style="display:block;margin:8px 0 4px">JSON text</label>
+      <textarea id="pasteBox" spellcheck="false"></textarea>
+      <p style="margin:8px 0 0"><button type="button" id="pasteBtn">Read pasted text</button></p>
+    </details>
+    <div id="message" role="status" aria-live="polite"></div>
+  </section>
+
+  <div id="results" hidden>
+    <h2>Totals for the whole file</h2>
+    <p class="scope">The direction filter changes the rows shown below. It never changes these totals.</p>
+    <div class="tiles">
+      <div class="tile"><div class="n" id="tRead">0</div><div class="l">Rows read</div><div class="s" id="tCoverage"></div></div>
+      <div class="tile"><div class="n" id="tCounted">0</div><div class="l">BOOKED movements counted</div><div class="s">EUR, each id once</div></div>
+      <div class="tile"><div class="n" id="tIn" style="color:var(--ok)">0.00</div><div class="l">Money in</div></div>
+      <div class="tile"><div class="n" id="tOut" style="color:var(--conflict)">0.00</div><div class="l">Money out</div></div>
+      <div class="tile total"><div class="n" id="tNet">0.00</div><div class="l">Net</div><div class="s">Money in + money out</div></div>
+    </div>
+    <ul class="notes" id="notes"></ul>
+
+    <h2>Movements</h2>
+    <div class="tablewrap">
+      <table>
+        <caption id="tableCaption"></caption>
+        <thead><tr>
+          <th scope="col">Booking date</th><th scope="col">Id</th><th scope="col">Counterparty</th><th scope="col">Remittance</th>
+          <th scope="col" class="num">Amount</th><th scope="col">Status</th><th scope="col">Flag</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="emptyNote" hidden>No movement to show.</div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Counted = status BOOKED, currency EUR, a readable amount, and an id that is not in conflict. Source: the three rules of the bank file (only BOOKED counts; one transaction_id is one movement; the account is in EUR).</p>
+    <p>Invented data. The company and the movements are fictional, written for this training.</p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+/* ---------- The data lives in memory only. Nothing is written anywhere. ---------- */
+var state = { loaded: false, rows: [], envelope: {}, direction: "all" };
+function byId(id) { return document.getElementById(id); }
+
+function showMessage(text, isError) {
+  var m = byId("message"); m.textContent = text; m.className = isError ? "error" : "";
+  m.setAttribute("role", isError ? "alert" : "status");
+}
+
+/* ---------- Reading the file ---------- */
+// Two rows are "identical" when every field has the same value.
+function fingerprint(tx) {
+  var keys = Object.keys(tx).sort(), copy = {};
+  keys.forEach(function (k) { copy[k] = tx[k]; });
+  return JSON.stringify(copy);
+}
+function isBlank(v) { return v === null || v === undefined || (typeof v === "string" && v.trim() === ""); }
+
+function loadText(text, sourceName) {
+  var data;
+  if (text.trim() === "") { return showMessage("This file is empty: there is nothing to read.", true); }
+  try { data = JSON.parse(text); }
+  catch (e) { return showMessage("I cannot read this as JSON. Check that you opened a bank-movements file (.json) and that the text is complete.", true); }
+  if (!data || typeof data !== "object" || !Array.isArray(data.transactions)) {
+    return showMessage('I read the JSON, but found no list named "transactions" in it. This tool only reads a bank-movements file with that list.', true);
+  }
+
+  // Step 1: one working row per line of the file, in the order of the file.
+  var rows = data.transactions.map(function (tx, index) {
+    var ok = tx && typeof tx === "object" && !Array.isArray(tx);
+    return { position: index + 1, tx: ok ? tx : {}, readable: ok, flags: [], counted: false, pending: false };
+  });
+
+  // Step 2: group rows that share a transaction_id.
+  var groups = {};
+  rows.forEach(function (r) {
+    if (!r.readable || isBlank(r.tx.transaction_id)) { return; }
+    var id = String(r.tx.transaction_id);
+    (groups[id] = groups[id] || []).push(r);
+  });
+
+  // Step 3: decide, row by row, whether it is counted. Every reason is written in the Flag column.
+  rows.forEach(function (r) {
+    var tx = r.tx, countable = true;
+    if (!r.readable) { r.flags.push({ text: "not a movement — not counted", hard: true }); return; }
+    if (isBlank(tx.transaction_id)) { r.flags.push({ text: "no transaction_id — not counted", hard: true }); countable = false; }
+    if (typeof tx.signed_amount !== "number" || !isFinite(tx.signed_amount)) { r.flags.push({ text: "amount not readable — not counted", hard: true }); countable = false; }
+
+    if (!isBlank(tx.transaction_id)) {
+      var group = groups[String(tx.transaction_id)];
+      var prints = group.map(function (g) { return fingerprint(g.tx); });
+      var distinct = prints.filter(function (p, i) { return prints.indexOf(p) === i; });
+      if (distinct.length > 1) {
+        r.flags.push({ text: "same id, different content — not counted", hard: true }); countable = false;
+      } else if (group.indexOf(r) > 0) {
+        r.flags.push({ text: "repeated — counted once (row " + group[0].position + ")", hard: false }); countable = false; r.repeated = true;
+      }
+    }
+
+    if (tx.status === "PENDING") { r.pending = true; r.flags.push({ text: "PENDING — not counted", hard: false }); countable = false; }
+    else if (tx.status !== "BOOKED") { r.flags.push({ text: "status not BOOKED — not counted", hard: true }); countable = false; }
+
+    if (isBlank(tx.currency)) { r.flags.push({ text: "no currency — not counted", hard: true }); countable = false; }
+    else if (tx.currency !== "EUR") { r.flags.push({ text: "currency outside scope (" + tx.currency + ") — not counted", hard: true }); countable = false; }
+
+    r.counted = countable;
+  });
+
+  state.loaded = true; state.rows = rows; state.envelope = data;
+  showMessage("Read " + sourceName + ": " + rows.length + " row" + (rows.length === 1 ? "" : "s") + ".", false);
+  render();
+}
+
+/* ---------- The calculation (amounts are added in cents to avoid rounding surprises) ---------- */
+function cents(amount) { return Math.round(amount * 100); }
+function totals() {
+  var t = { read: state.rows.length, counted: 0, moneyIn: 0, moneyOut: 0, pending: 0, repeated: 0, conflict: 0, currency: 0, other: 0 };
+  state.rows.forEach(function (r) {
+    if (r.counted) {
+      t.counted += 1;
+      var c = cents(r.tx.signed_amount);
+      if (c >= 0) { t.moneyIn += c; } else { t.moneyOut += c; }
+      return;
+    }
+    var texts = r.flags.map(function (f) { return f.text; }).join(" | ");
+    if (/same id, different content/.test(texts)) { t.conflict += 1; }
+    else if (/currency outside scope/.test(texts)) { t.currency += 1; }
+    else if (r.pending) { t.pending += 1; }
+    else if (r.repeated) { t.repeated += 1; }
+    else { t.other += 1; }
+  });
+  t.net = t.moneyIn + t.moneyOut;
+  return t;
+}
+
+/* ---------- Showing it ---------- */
+function money(c) {
+  var sign = c < 0 ? "−" : "", abs = Math.abs(c);
+  var whole = String(Math.floor(abs / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return sign + whole + "." + ("0" + (abs % 100)).slice(-2);
+}
+function shown(v) { return isBlank(v) ? "—" : String(v); }
+function cell(tr, text, className) { var td = document.createElement("td"); td.textContent = text; if (className) { td.className = className; } tr.appendChild(td); return td; }
+function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+function directionOf(r) {
+  var a = r.tx.signed_amount;
+  if (typeof a !== "number" || !isFinite(a)) { return "none"; }
+  return a >= 0 ? "in" : "out";
+}
+
+function render() {
+  if (!state.loaded) { return; }
+  var t = totals();
+  byId("results").hidden = false;
+  byId("tRead").textContent = String(t.read);
+  byId("tCounted").textContent = String(t.counted);
+  byId("tIn").textContent = money(t.moneyIn);
+  byId("tOut").textContent = money(t.moneyOut);
+  byId("tNet").textContent = money(t.net);
+  var env = state.envelope;
+  byId("tCoverage").textContent = (!isBlank(env.coverage_from) && !isBlank(env.coverage_to)) ? "Coverage " + env.coverage_from + " to " + env.coverage_to : "Coverage not stated in the file";
+
+  var notes = byId("notes"); notes.textContent = "";
+  function note(text) { var li = document.createElement("li"); li.textContent = text; notes.appendChild(li); }
+  if (t.pending) { note(plural(t.pending, "PENDING row") + " not counted."); }
+  if (t.repeated) { note(plural(t.repeated, "repeated row") + " counted once."); }
+  if (t.conflict) { note(plural(t.conflict, "row") + " with the same id and different content: not counted. A person decides which one stands."); }
+  if (t.currency) { note(plural(t.currency, "row") + " in a currency outside the scope (EUR only): not counted."); }
+  if (t.other) { note(plural(t.other, "row") + " not counted for another reason: see the Flag column."); }
+  if (env.has_more === true) { note("The file says has_more = true: this is not the whole collection. The totals are partial."); }
+
+  var rows = state.rows.filter(function (r) { return state.direction === "all" || directionOf(r) === state.direction; });
+  var countedShown = rows.filter(function (r) { return r.counted; }).length;
+  var tbody = byId("tbody"); tbody.textContent = "";
+  rows.forEach(function (r) {
+    var tx = r.tx, tr = document.createElement("tr");
+    if (!r.counted) { tr.className = "notcounted" + (r.pending ? " pending" : ""); }
+    cell(tr, shown(tx.booking_date));
+    cell(tr, shown(tx.transaction_id)).style.whiteSpace = "nowrap";
+    cell(tr, shown(tx.counterparty_label));
+    cell(tr, shown(tx.remittance));
+    var amountText = (typeof tx.signed_amount === "number" && isFinite(tx.signed_amount)) ? money(cents(tx.signed_amount)) + " " + shown(tx.currency) : shown(tx.signed_amount);
+    cell(tr, amountText, "num");
+    cell(tr, shown(tx.status));
+    var flagCell = cell(tr, "");
+    r.flags.forEach(function (f, i) {
+      if (i) { flagCell.appendChild(document.createElement("br")); }
+      var span = document.createElement("span"); span.className = "flag" + (f.hard ? "" : " soft"); span.textContent = f.text;
+      flagCell.appendChild(span);
+    });
+    tbody.appendChild(tr);
+  });
+  var label = state.direction === "all" ? "All directions" : (state.direction === "in" ? "Money in" : "Money out");
+  byId("tableCaption").textContent = label + ": " + plural(countedShown, "counted movement") + " shown" +
+    (rows.length > countedShown ? ", plus " + plural(rows.length - countedShown, "row") + " not counted (grey)" : "") + ".";
+  byId("emptyNote").hidden = rows.length > 0;
+}
+
+/* ---------- Buttons ---------- */
+byId("fileInput").addEventListener("change", function (e) {
+  var file = e.target.files && e.target.files[0];
+  if (!file) { return; }
+  var reader = new FileReader();
+  reader.onload = function () { loadText(String(reader.result), file.name); };
+  reader.onerror = function () { showMessage("I could not open this file.", true); };
+  reader.readAsText(file, "utf-8");
+});
+byId("pasteBtn").addEventListener("click", function () {
+  var text = byId("pasteBox").value;
+  if (text.trim() === "") { return showMessage("The paste box is empty.", true); }
+  loadText(text, "the pasted text");
+});
+byId("directionChoices").addEventListener("change", function (e) { state.direction = e.target.value; render(); });
+</script>
+</body>
+</html>

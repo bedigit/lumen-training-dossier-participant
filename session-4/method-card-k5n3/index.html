@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mock it, build it, prove it — method card</title>
+<style>
+:root{--bg:#F7F5F0;--card:#FFFDF9;--ink:#14213D;--soft:#3D4A5C;--mute:#6B7585;
+--line:#E2DDD2;--accent:#A94E17;--accent2:#E07A2F;--code:#EDEAE2}
+@media (prefers-color-scheme:dark){:root{--bg:#10192E;--card:#18233D;--ink:#F2EFE8;
+--soft:#C9D1DE;--mute:#93A0B4;--line:#2C3A58;--accent:#F0A368;--accent2:#E07A2F;--code:#22304F}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:17px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:820px;margin:0 auto;padding:40px 16px 64px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent)}
+h1{font:600 34px/1.15 "Space Grotesk",system-ui,sans-serif;margin:8px 0 24px}
+h2{font:600 23px/1.25 "Space Grotesk",system-ui,sans-serif;margin:36px 0 12px}
+h3{font-size:18px;margin:28px 0 8px}
+p,li{color:var(--soft)} strong{color:var(--ink)}
+a{color:var(--accent);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em;
+font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.pre{position:relative;margin:16px 0}
+pre{margin:0;background:#14213D;color:#F7F5F0;padding:20px;border-radius:12px;
+overflow-x:auto;white-space:pre-wrap;font-size:14.5px;line-height:1.55}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.copy{position:absolute;top:10px;right:10px;border:0;border-radius:8px;padding:6px 12px;
+background:var(--accent2);color:#14213D;font:600 13px system-ui,sans-serif;cursor:pointer}
+.table{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{background:#14213D;color:#F7F5F0;text-align:left;padding:10px 12px}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
+ul.check{list-style:none;padding-left:0}
+ul.check li{padding-left:30px;position:relative;margin:6px 0}
+ul.check li:before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;
+border:2px solid var(--accent);border-radius:4px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">AI for Business &amp; Functional Analysts · Session 4</p>
+<h1>Mock it, build it, prove it — method card</h1>
+<p><strong>A mockup shows. A tool computes.</strong> A mockup holds typed data and must be clear. A tool reads a file and must be right. Mockup first: what it should show becomes the answer card of the tool. Both are one HTML file: a text file your browser opens as a page, offline, nothing installed, nothing sent.</p>
+<p><strong>The brief in five lines</strong></p>
+<ul><li>Input: …</li><li>Shows: …</li><li>One action: …</li><li>Never: …</li><li>Done when: … (the answer you already know)</li></ul>
+<p><strong>The loop:</strong> Brief → Base version → Check against a known answer → One change at a time → Save a named version.</p>
+<p><strong>The prompts</strong></p>
+<pre><code>Build nothing yet. Here is my brief: [five lines]
+Ask me your questions before you build, three at most, in one round. Then wait.</code></pre>
+<pre><code>Build it as an artifact: one self-contained HTML file, no external library, no font or image from another site, no storage. It must work offline once downloaded.</code></pre>
+<pre><code>I want one change: [one sentence].
+List what you will change and what will stay the same. Do not regenerate until I say go.</code></pre>
+<pre><code>Go. Afterwards, tell me in plain words what you changed and what I should test.</code></pre>
+<p>Two corrections failed in a row? Go back to the last version that worked and ask for a smaller change.</p>
+<p><strong>Check what you cannot read</strong></p>
+<ul><li>Nothing is shown before you open a file.</li><li>The result matches an answer you knew before you built.</li><li>The empty file gives zero rows and no error.</li><li>Change one figure, open the file again: the result moves (815.00 → 812.00).</li><li>Press F5: the page is empty again, because nothing is saved.</li></ul>
+<p>Where a known answer comes from: take a small file and add it up yourself, before you build. Today: −12.50, −242.00 (once), −121.00 = −375.50.</p>
+<p><strong>Two files and a rule are enough for a tool</strong></p>
+<ul><li>Requirements list and test cases: what is not covered.</li><li>Two versions of a price list: what changed.</li><li>User list and access rights: who has too much.</li><li>Export of system A and export of system B: what is missing.</li><li>Yours: ______________________________</li></ul>
+<p>Write the rule in plain numbered lines. End with: "Guess nothing." Invented data until your organisation says otherwise.</p>
+<p><strong>Tool card</strong> (keep it next to the file): what it is for · one known limit · owner: who owns this tool on Monday?</p>
+<p><strong>Mockup banner</strong> (it stays on every mockup): <code>MOCKUP — invented data — nothing is computed, saved or sent</code></p>
+<p><strong>Skills for screens and pages.</strong> A skill is a way of working saved once and called by name. Skills are an open format. They work in Claude and in Codex. Read a skill before you add it. Ask for the look only, then check again: a new look must not move a figure. All six are on github.com/anthropics/skills, folder <code>skills/</code> (listing checked on 28 November 2026). The "use it when" lines are our reading [to verify].</p>
+<div class="table"><table><thead><tr><th>Skill</th><th>Use it when</th></tr></thead><tbody><tr><td><code>frontend-design</code></td><td>you want a mockup or a tool to look intentional (used today)</td></tr><tr><td><code>theme-factory</code></td><td>you want one set of colours and fonts across pages</td></tr><tr><td><code>web-artifacts-builder</code></td><td>a page grows beyond one simple screen; check it still obeys "one file, offline" [to verify]</td></tr><tr><td><code>canvas-design</code></td><td>you need a static visual, not a clickable page</td></tr><tr><td><code>brand-guidelines</code></td><td>you must follow a house style; a model for your own organisation's</td></tr><tr><td><code>skill-creator</code></td><td>you want to turn your five-line brief and build prompt into your own skill</td></tr></tbody></table></div>
+<p>No skill at hand? Paste the same guidance as text first. It gives the same result.</p>
+<p><strong>Five house rules:</strong> approved tools only · know the class of the data before you attach it · read it before it leaves your hands · say that AI helped where it is expected · trace every statement to a source.</p>
+<p><strong>The six skills you leave with</strong></p>
+<ol><li><strong>Brief in five lines</strong> — Input / Shows / One action / Never / Done when.</li><li><strong>Mock it before you build it</strong> — a clickable page that makes an idea visible in 20 minutes.</li><li><strong>Build in a loop</strong> — base version, check, one change at a time, "list what you will change and wait for my go", save a named version.</li><li><strong>Check what you cannot read</strong> — an answer you knew before you built, the empty file, change one figure and open the file again.</li><li><strong>Reuse a skill for the look</strong> — call a design skill by name, ask for the look only, then check again. Works in Claude and in Codex.</li><li><strong>Own it</strong> — a tool card with an owner and a known limit; "AI drafted. Who decided?".</li></ol>
+<footer>All data on this page is invented, written for this training.</footer>
+</main>
+<script>
+document.querySelectorAll('pre').forEach(function(pre){
+  var box=document.createElement('div');box.className='pre';
+  pre.parentNode.insertBefore(box,pre);box.appendChild(pre);
+  var b=document.createElement('button');b.className='copy';b.type='button';
+  var idle=document.documentElement.lang==='fr'?'Copier':'Copy';
+  var done=document.documentElement.lang==='fr'?'Copié':'Copied';
+  b.textContent=idle;
+  b.onclick=function(){navigator.clipboard.writeText(pre.innerText).then(function(){
+    b.textContent=done;setTimeout(function(){b.textContent=idle},1500)})};
+  box.appendChild(b);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Exercise 4 — Cross-check two files</title>
+<style>
+:root{--bg:#F7F5F0;--card:#FFFDF9;--ink:#14213D;--soft:#3D4A5C;--mute:#6B7585;
+--line:#E2DDD2;--accent:#A94E17;--accent2:#E07A2F;--code:#EDEAE2}
+@media (prefers-color-scheme:dark){:root{--bg:#10192E;--card:#18233D;--ink:#F2EFE8;
+--soft:#C9D1DE;--mute:#93A0B4;--line:#2C3A58;--accent:#F0A368;--accent2:#E07A2F;--code:#22304F}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:17px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:820px;margin:0 auto;padding:40px 16px 64px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent)}
+h1{font:600 34px/1.15 "Space Grotesk",system-ui,sans-serif;margin:8px 0 24px}
+h2{font:600 23px/1.25 "Space Grotesk",system-ui,sans-serif;margin:36px 0 12px}
+h3{font-size:18px;margin:28px 0 8px}
+p,li{color:var(--soft)} strong{color:var(--ink)}
+a{color:var(--accent);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em;
+font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.pre{position:relative;margin:16px 0}
+pre{margin:0;background:#14213D;color:#F7F5F0;padding:20px;border-radius:12px;
+overflow-x:auto;white-space:pre-wrap;font-size:14.5px;line-height:1.55}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.copy{position:absolute;top:10px;right:10px;border:0;border-radius:8px;padding:6px 12px;
+background:var(--accent2);color:#14213D;font:600 13px system-ui,sans-serif;cursor:pointer}
+.table{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{background:#14213D;color:#F7F5F0;text-align:left;padding:10px 12px}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
+ul.check{list-style:none;padding-left:0}
+ul.check li{padding-left:30px;position:relative;margin:6px 0}
+ul.check li:before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;
+border:2px solid var(--accent);border-radius:4px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">AI for Business &amp; Functional Analysts · Session 4</p>
+<h1>Exercise 4 — Cross-check two files</h1>
+<p><strong>Time:</strong> 28 minutes, on your own laptop. Moderators walk around: call one as soon as you are stuck.</p>
+<p>On your own laptop. Everything you need is on this page and in this folder. Nothing from earlier sessions is required.</p>
+<p><strong>Goal:</strong> get an answer that no single file contains, from a tool you directed in your own words.</p>
+<p><strong>What you take away:</strong> "Two files and a rule are enough for a tool."</p>
+<h2>Before you start</h2>
+<ol><li>Download <code>session-4-files.zip</code> from the start page.</li><li>Right-click the zip &gt; Extract all. Work in the extracted folder, never inside the zip.</li><li>Open this exercise's folder: <code>exercise-4-cross-check</code>.</li><li>A <code>.txt</code>, <code>.json</code> or <code>.csv</code> file: right-click &gt; Open with &gt; Notepad (Mac: TextEdit). Do not double-click a <code>.csv</code>: it opens Excel. If Excel asks to save, say No.</li></ol>
+<h2>Brief</h2>
+<p>Monday morning. The bank file says what came in. The invoicing app exports what was due. Nobody has time to compare them by hand.</p>
+<p>Grow your viewer so it opens both files and gives a verdict on every payment received.</p>
+<p>You write the sentence of each change. The two-line frame around it and the rules are supplied.</p>
+<p>The data is invented. Do not try the tool on a real file from your employer or a client.</p>
+<p><strong>Clock rule.</strong> At 11:48, wherever you are, open <code>if-stuck/lumen-cross-check-reference.html</code> and do steps 4, 5 and 7 on it (step 6 if time is left). Checking a tool you did not build is the same skill.</p>
+<h2>CSV in three lines</h2>
+<p>A CSV is a table saved as plain text. The first line holds the column names. Each next line is one row, with commas between the values. Look at it in Notepad, not in Excel.</p>
+<p>Do not double-click the CSV (it opens Excel). Right-click &gt; Open with &gt; Notepad. If Excel asks to save, say No.</p>
+<h2>Words on this page</h2>
+<ul><li><strong>Remittance:</strong> the free text the payer wrote with the payment.</li><li><strong>BOOKED / PENDING:</strong> booked = the money has moved; pending = announced, not yet moved.</li><li><strong>Verdict:</strong> one short line per payment that says how it compares with its invoice: Exact, Part payment, Too much, or No invoice found.</li></ul>
+<h2>What you need</h2>
+<ul><li>Your <code>bank-viewer-v1</code> conversation from exercise 3. You do not have it? Start a new conversation, attach <a href="if-stuck/lumen-bank-viewer-reference.html" download>if-stuck/lumen-bank-viewer-reference.html</a> and write "This is my tool."</li><li><a href="data/lumen-bank-movements-sample.json" download>data/lumen-bank-movements-sample.json</a>: the bank file of exercise 3, 12 rows.</li><li><a href="data/lumen-open-invoices.csv" download>data/lumen-open-invoices.csv</a>: the invoice list, 10 invoices, with what was due before any payment.</li><li><a href="data/lumen-open-invoices-812.csv" download>data/lumen-open-invoices-812.csv</a>: the same list with one figure changed, for the proof.</li><li>The rules. They are printed below, and they are also in this folder as <a href="matching-rules.txt" download>matching-rules.txt</a>.</li><li>The tool card. It is printed below, and it is also in this folder as <a href="tool-card-template.txt" download>tool-card-template.txt</a>.</li></ul>
+<p><strong>The rules</strong> (copy the whole block):</p>
+<pre><code>Rules, and nothing else:
+1. Match only BOOKED movements with money in. Count each transaction_id once. Never match money out or PENDING rows.
+2. A payment pays the invoices whose number (like FAC-2026-00314) is written in its remittance.
+3. Take the payments in date order. Each payment lowers what is still due on its invoice. If the remittance names several invoices, take them in the order written: fill the first invoice up to what is still due on it, then put the rest on the next one.
+4. Give each payment one verdict for the whole payment, after its last invoice: &quot;Exact&quot;, &quot;Part payment: X left&quot;, &quot;Too much: X over&quot;, or &quot;No invoice found&quot;. X is what is left, or what is over, on the invoices this payment names.
+5. An invoice paid too much counts as 0 in &quot;still due&quot;.
+6. Totals. &quot;Applied&quot; = money that lowered an invoice. &quot;Paid too much&quot; = money left after an invoice reached 0. &quot;Not matched&quot; = payments with no invoice found. &quot;Still due&quot; = the sum of what is left on all invoices. Check: applied + paid too much + not matched = money in.
+Guess nothing: if an invoice number is not in the invoice file, say &quot;No invoice found&quot;.
+Read both files only from what I open. Do not copy my examples into the code.</code></pre>
+<p><strong>Session 1 again: this line is your guard against invented answers.</strong> It is the line "Guess nothing".</p>
+<p><strong>The tool card</strong> (copy it into Notepad, or fill it on paper):</p>
+<pre><code>TOOL CARD
+
+Who owns this tool on Monday? One card per tool. Keep it next to the file. No card, no reuse.
+
+Tool (file name and version):
+
+1. What it is for:
+
+2. One known limit:
+
+3. Owner (a person, not &quot;the AI&quot;):
+
+
+If you have time
+
+Checked against (which file, which figures):
+
+Assistant and date:
+
+The brief (Input / Shows / One action / Never / Done when):
+
+Where the prompts are kept:</code></pre>
+<h2>Prompts</h2>
+<p><strong>The change frame.</strong> You write only the bracket: one sentence that says the result you want.</p>
+<pre><code>I want one change: [one sentence].
+List what you will change and what will stay the same. Do not regenerate until I say go.</code></pre>
+<p>Then, once you agree with the list:</p>
+<pre><code>Go. Afterwards, tell me in plain words what you changed and what I should test.</code></pre>
+<p><strong>The two changes.</strong> They are described here as results. You turn each one into your sentence.</p>
+<ul><li><strong>Change A.</strong> A second button opens the invoice list. The page shows it as a second table with the total of <code>amount_due</code>.</li><li><strong>Change B.</strong> Each payment received gets a verdict by the rules. On top: applied, paid too much, not matched, still due. Under it, each invoice with what is still due.</li></ul>
+<p>For change B, paste the rules under your sentence, before the line "List what you will change…".</p>
+<p>Your two sentences, on paper first if it helps:</p>
+<pre><code>Change A: I want one change: ______________________________________________
+Change B: I want one change: ______________________________________________</code></pre>
+<h2>Steps</h2>
+<ol><li><strong>Change A (5 min).</strong> Attach <code>lumen-open-invoices.csv</code> to your request so the assistant sees the columns. Write and send change A. Read the list. Go.</li><li><strong>Check A (3 min).</strong> Open both files. Check Card B1, and check that Card A did not move.</li><li><strong>Change B (7 min).</strong> Write and send change B with the rules pasted under it. Read the list. Go.</li><li><strong>Check B (3 min).</strong> Check three lines and one total: TX-8864 (Too much: 121.00 over), TX-8876 (Exact, two invoices), TX-8877 (Part payment: 3.00 left), still due 4,303.50. A wrong line? Ask "which rule did this row break?" and request one change.</li><li><strong>The proof (3 min).</strong> Open <code>lumen-open-invoices-812.csv</code> instead of the original: TX-8877 becomes Exact, still due 4,300.50. Open the original again: 4,303.50 is back. This is Card B3.</li><li><strong>The rest (3 min).</strong> Check the three other lines and the control 4,074.00 + 121.00 + 0.00 = 4,195.00. Open your mockup next to your tool: same six verdicts? No mockup? Compare with the Card B2 table on this page: it holds the same six verdicts. What is in the mockup and not in the tool (Confirm, Set aside)? That part stays a human decision.</li><li><strong>Own it (4 min).</strong> Click Download. The file is in your Downloads folder. Rename it (right-click &gt; Rename) to <code>cross-check-v2</code> — do not touch the ending if you see one. Double-click it: it opens in your browser. Fill the tool card, three lines: what it is for · one known limit: "the refund TX-8874 is not linked to the 121.00 paid too much: I decide" · owner: who owns this tool on Monday?</li></ol>
+<h2>If it does not work</h2>
+<ul><li><strong>Your assistant shows no page panel:</strong> ask for "the complete HTML file in one code block". Copy it into Notepad and save it as <code>cross-check-v2.html</code>. Windows: in "Save as type" choose "All files". Mac: in TextEdit choose Format &gt; Make Plain Text first.</li><li><strong>A button does nothing inside the assistant:</strong> download the file and open it from your PC. For tools, use the paste box: open the data file in Notepad, Ctrl+A, Ctrl+C, click the box, Ctrl+V.</li><li><strong>Two corrections failed in a row:</strong> go back to the last version that worked and ask for a smaller change.</li><li><strong>The assistant says you reached a usage limit:</strong> open the file in <code>if-stuck/</code> and continue with the checks. Checking a tool you did not build is the same skill.</li><li><strong>Change B fails twice:</strong> keep change A, open <a href="if-stuck/lumen-cross-check-reference.html" download>if-stuck/lumen-cross-check-reference.html</a> and do steps 4 to 7 on it.</li><li><strong>It is 11:48:</strong> the clock rule. Open the same file and do steps 4, 5 and 7 on it (step 6 if time is left).</li></ul>
+<h3>Stuck for 3 minutes on a sentence? Read this</h3>
+<p>Change A:</p>
+<pre><code>I want one change: add a second button that opens my invoice list, a CSV file like the one attached, and a box where I can paste its text. Show it as a second table with the total of amount_due. Read it only from the file I open.
+List what you will change and what will stay the same. Do not regenerate until I say go.</code></pre>
+<p>Change B:</p>
+<pre><code>I want one change: for each payment received, give a verdict using the rules below. Add on top: applied, paid too much, not matched, still due. Below, list every invoice with what is still due.
+[paste the rules]
+List what you will change and what will stay the same. Do not regenerate until I say go.</code></pre>
+<h2>Check with the known answer</h2>
+<p><strong>Card A — the bank file alone. It must not move.</strong></p>
+<p>Rows read 12 · BOOKED counted 9 · PENDING not counted 2 · repeated row counted once 1 (TX-8873) · money in 4,195.00 · money out −375.50 · net 3,819.50.</p>
+<p><strong>Card B1 — after the second file is opened.</strong></p>
+<p>10 invoices · total due 8,377.50.</p>
+<p><strong>Card B2 — one verdict per payment received.</strong></p>
+<div class="table"><table><thead><tr><th>Payment</th><th>Date</th><th>From</th><th>Amount</th><th>Pays</th><th>Verdict</th></tr></thead><tbody><tr><td>TX-8861</td><td>2026-10-02</td><td>Client test A</td><td>605.00</td><td>FAC-2026-00291, 605.00 due</td><td>Exact</td></tr><tr><td>TX-8864</td><td>2026-10-09</td><td>Client test B</td><td>1,210.00</td><td>FAC-2026-00294, 1,089.00 due</td><td>Too much: 121.00 over</td></tr><tr><td>TX-8866</td><td>2026-10-14</td><td>Client test C</td><td>100.00</td><td>FAC-2026-00297, 363.00 due</td><td>Part payment: 263.00 left</td></tr><tr><td>TX-8872</td><td>2026-10-22</td><td>Atelier Vermeil SRL</td><td>600.00</td><td>FAC-2026-00318, 1,089.00 due</td><td>Part payment: 489.00 left</td></tr><tr><td>TX-8876</td><td>2026-10-26</td><td>Client test C</td><td>868.00</td><td>Two invoices: FAC-2026-00297 (263.00 left) + FAC-2026-00311 (605.00 due)</td><td>Exact</td></tr><tr><td>TX-8877</td><td>2026-10-26</td><td>Client test E</td><td>812.00</td><td>FAC-2026-00314, 815.00 due</td><td>Part payment: 3.00 left</td></tr></tbody></table></div>
+<p>Money out and PENDING rows carry no verdict.</p>
+<div class="table"><table><thead><tr><th>Total</th><th>Known answer</th></tr></thead><tbody><tr><td>Applied</td><td>4,074.00</td></tr><tr><td>Paid too much</td><td>121.00</td></tr><tr><td>Not matched</td><td>0.00</td></tr><tr><td><strong>Still due</strong></td><td><strong>4,303.50</strong></td></tr></tbody></table></div>
+<p>Control: 4,074.00 + 121.00 + 0.00 = 4,195.00 money in.</p>
+<p>Still due, invoice by invoice (six invoices):</p>
+<div class="table"><table><thead><tr><th>Invoice</th><th>Still due</th></tr></thead><tbody><tr><td>FAC-2026-00290</td><td>121.00</td></tr><tr><td>FAC-2026-00301</td><td>2,420.00</td></tr><tr><td>FAC-2026-00314</td><td>3.00</td></tr><tr><td>FAC-2026-00318</td><td>489.00</td></tr><tr><td>FAC-2026-00320</td><td>968.00</td></tr><tr><td>FAC-2026-00323</td><td>302.50</td></tr></tbody></table></div>
+<p>Three invoices are paid in full (FAC-2026-00291, FAC-2026-00297, FAC-2026-00311). One is paid too much (FAC-2026-00294): it counts as 0.</p>
+<p><strong>Card B3 — the proof that it computes.</strong></p>
+<p>Open <code>lumen-open-invoices-812.csv</code> instead of the original (or change <code>815.00</code> to <code>812.00</code> yourself in Notepad). Total due 8,374.50 · TX-8877 becomes Exact · still due 4,300.50 over five invoices. Then open the original again: 4,303.50 is back.</p>
+<p><strong>Checklist</strong></p>
+<ul class="check"><li>Card A did not move.</li><li>Card B1: 10 invoices, total due 8,377.50.</li><li>Card B2: six verdicts, the four totals and the control.</li><li>Card B3: 4,300.50 with the changed file, 4,303.50 again with the original.</li><li>Nothing is shown before the files are opened.</li><li>The tool card names an owner.</li></ul>
+<h2>Bonus</h2>
+<ol><li>With the change frame, ask that a click on "still due" shows the six invoices behind it, with their sum. Expected: the six invoices of Card B2 and 4,303.50.</li><li>Card B4, the unknown invoice. Open <a href="data/lumen-bank-movements-unknown-invoice.json" download>data/lumen-bank-movements-unknown-invoice.json</a> with the original CSV. In this file the remittance of TX-8877 names FAC-2026-00999, which is not in the invoice list. Expected: TX-8877 becomes "No invoice found" · applied 3,262.00 · paid too much 121.00 · not matched 812.00 · still due 5,115.50. The tool says "No invoice found" instead of guessing.</li></ol>
+<p><strong>Nothing to hand in.</strong> Keep <code>cross-check-v2</code> and its tool card together in one folder.</p>
+<p>The verdicts you typed at 9:50 are now computed.</p>
+<p><em>Status of this page: the known answers were recomputed by script from the data files on 28 November 2026. The reference files were tested by their builder in headless Chrome (dated results are kept with the trainer). The prompts were not run in the Claude app or in Codex [to do before the session].</em></p>
+<footer>All data on this page is invented, written for this training.</footer>
+</main>
+<script>
+document.querySelectorAll('pre').forEach(function(pre){
+  var box=document.createElement('div');box.className='pre';
+  pre.parentNode.insertBefore(box,pre);box.appendChild(pre);
+  var b=document.createElement('button');b.className='copy';b.type='button';
+  var idle=document.documentElement.lang==='fr'?'Copier':'Copy';
+  var done=document.documentElement.lang==='fr'?'Copié':'Copied';
+  b.textContent=idle;
+  b.onclick=function(){navigator.clipboard.writeText(pre.innerText).then(function(){
+    b.textContent=done;setTimeout(function(){b.textContent=idle},1500)})};
+  box.appendChild(b);
+});
+</script>
+</body>
+</html>

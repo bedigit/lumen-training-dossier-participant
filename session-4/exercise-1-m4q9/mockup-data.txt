@@ -1,0 +1,14 @@
+Mockup data sheet
+
+This sheet is the only source.
+All amounts in EUR. Invented data.
+
+Six payments received. One line per payment.
+Columns: Payment | Date | From | Amount | Pays | Should show
+
+TX-8861 | 2026-10-02 | Client test A | 605.00 | FAC-2026-00291, 605.00 due | Exact
+TX-8864 | 2026-10-09 | Client test B | 1,210.00 | FAC-2026-00294, 1,089.00 due | Too much: 121.00 over
+TX-8866 | 2026-10-14 | Client test C | 100.00 | FAC-2026-00297, 363.00 due | Part payment: 263.00 left
+TX-8872 | 2026-10-22 | Atelier Vermeil SRL | 600.00 | FAC-2026-00318, 1,089.00 due | Part payment: 489.00 left
+TX-8876 | 2026-10-26 | Client test C | 868.00 | Two invoices: FAC-2026-00297 (263.00 left) + FAC-2026-00311 (605.00 due) | Exact
+TX-8877 | 2026-10-26 | Client test E | 812.00 | FAC-2026-00314, 815.00 due | Part payment: 3.00 left

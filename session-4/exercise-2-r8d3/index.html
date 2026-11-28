@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Exercise 2 — Restyle it with a skill</title>
+<style>
+:root{--bg:#F7F5F0;--card:#FFFDF9;--ink:#14213D;--soft:#3D4A5C;--mute:#6B7585;
+--line:#E2DDD2;--accent:#A94E17;--accent2:#E07A2F;--code:#EDEAE2}
+@media (prefers-color-scheme:dark){:root{--bg:#10192E;--card:#18233D;--ink:#F2EFE8;
+--soft:#C9D1DE;--mute:#93A0B4;--line:#2C3A58;--accent:#F0A368;--accent2:#E07A2F;--code:#22304F}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:17px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:820px;margin:0 auto;padding:40px 16px 64px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent)}
+h1{font:600 34px/1.15 "Space Grotesk",system-ui,sans-serif;margin:8px 0 24px}
+h2{font:600 23px/1.25 "Space Grotesk",system-ui,sans-serif;margin:36px 0 12px}
+h3{font-size:18px;margin:28px 0 8px}
+p,li{color:var(--soft)} strong{color:var(--ink)}
+a{color:var(--accent);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em;
+font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.pre{position:relative;margin:16px 0}
+pre{margin:0;background:#14213D;color:#F7F5F0;padding:20px;border-radius:12px;
+overflow-x:auto;white-space:pre-wrap;font-size:14.5px;line-height:1.55}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+.copy{position:absolute;top:10px;right:10px;border:0;border-radius:8px;padding:6px 12px;
+background:var(--accent2);color:#14213D;font:600 13px system-ui,sans-serif;cursor:pointer}
+.table{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{background:#14213D;color:#F7F5F0;text-align:left;padding:10px 12px}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
+ul.check{list-style:none;padding-left:0}
+ul.check li{padding-left:30px;position:relative;margin:6px 0}
+ul.check li:before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;
+border:2px solid var(--accent);border-radius:4px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">AI for Business &amp; Functional Analysts · Session 4</p>
+<h1>Exercise 2 — Restyle it with a skill</h1>
+<p><strong>Time:</strong> 15 minutes, on your own laptop. Moderators walk around: call one as soon as you are stuck.</p>
+<p>On your own laptop. Everything you need is on this page and in this folder. Nothing from earlier sessions is required.</p>
+<p><strong>Goal:</strong> reuse a skill someone else wrote to change the look of your mockup.</p>
+<p><strong>What you take away:</strong> "I ask a skill for the look only, then I check again: a new look must not move a figure."</p>
+<h2>Before you start</h2>
+<ol><li>Download <code>session-4-files.zip</code> from the start page.</li><li>Right-click the zip &gt; Extract all. Work in the extracted folder, never inside the zip.</li><li>Open this exercise's folder: <code>exercise-2-restyle-with-a-skill</code>.</li><li>A <code>.txt</code>, <code>.json</code> or <code>.csv</code> file: right-click &gt; Open with &gt; Notepad (Mac: TextEdit). Do not double-click a <code>.csv</code>: it opens Excel. If Excel asks to save, say No.</li></ol>
+<h2>Brief</h2>
+<p>Same mockup, same data, new look.</p>
+<p><strong>Session 3: a skill is a way of working saved once and called by name.</strong> Today you reuse one that a designer wrote, for a job you are not trained for: the look of a page.</p>
+<p>Skills are an open format. They work in Claude and in Codex. Read a skill before you add it.</p>
+<p>Two routes give the same exercise: the <strong>skill route</strong> and the <strong>text route</strong>. Neither is the lesser one. In the text route you paste the guidance as plain text instead of calling the skill.</p>
+<p>You complete one sentence of the prompt yourself: where you will look at the page.</p>
+<h2>Words on this page</h2>
+<ul><li><strong>Skill.</strong> A skill is a folder with one text file of instructions, named <code>SKILL.md</code>. The assistant reads it when you call the skill by name. It is text, not a program you install on your PC.</li><li><strong>Zip.</strong> A zip is one file that holds a folder. Here you upload the zip as it is: do not extract <code>frontend-design.zip</code>.</li><li><strong>System fonts:</strong> the letter shapes already on every PC. Nothing is fetched from the internet.</li></ul>
+<h2>What the skill says about itself</h2>
+<p>These two lines are the top of its <code>SKILL.md</code>, quoted as fetched from github.com/anthropics/skills on 28 November 2026. The full file is in the zip.</p>
+<pre><code>name: frontend-design
+description: Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don&#x27;t read as templated defaults.</code></pre>
+<p>The skill likes special fonts. We forbid them today because the file must work offline.</p>
+<h2>What you need</h2>
+<ul><li>Your <code>matching-mockup-v1.html</code> from exercise 1. You do not have it? Use <a href="if-stuck/payment-matching-mockup-reference.html" download>if-stuck/payment-matching-mockup-reference.html</a>.</li><li>Skill route: <a href="frontend-design.zip" download>frontend-design.zip</a>.</li><li>Text route: the design guidance. It is printed below, and it is also in this folder as <a href="design-guidance.txt" download>design-guidance.txt</a>.</li></ul>
+<h2>Add the skill (skill route)</h2>
+<p>In session 3 you asked the assistant to add a skill from a link. Today you upload a file: another door to the same place.</p>
+<p>Claude app, as read on the help page on 20 November 2026 [to verify on the morning]:</p>
+<ol><li>Customize &gt; Skills &gt; "+" &gt; Upload a skill &gt; choose <code>frontend-design.zip</code>.</li><li>It needs Settings &gt; Capabilities &gt; "Code execution and file creation" switched on.</li><li>If a skill named frontend-design is already in your list, switch it on and skip the upload.</li></ol>
+<p>Your plan does not show the upload button, or 4 minutes have passed: take the text route now. It gives the same result.</p>
+<p>Codex: the path is not verified [to verify]. Take the text route unless a moderator shows you.</p>
+<h2>Prompts</h2>
+<p><strong>Skill route.</strong> You complete the bracket.</p>
+<pre><code>Use the frontend-design skill.
+Restyle my mockup for [where I will look at it — you write this].
+Change the look only: same six rows, same buttons, same banner. Keep every text as it is.
+System fonts only, nothing loaded from another site.
+Do not ask me questions.
+List what you will change and what will stay the same. Do not regenerate until I say go.</code></pre>
+<p>Completed example of the bracket: "on my laptop, to walk a colleague through the screen in two minutes". Other ideas: on a projector in a meeting; printed on one page.</p>
+<p><strong>Text route.</strong> Paste the design guidance first:</p>
+<pre><code>Design guidance for a page I use at work. Follow all of it.
+
+1. One clear hierarchy: the title first, then the list, then the detail panel. The eye must know where to start.
+2. Two or three text sizes, no more. Use weight (bold or regular) before you add a size.
+3. One accent colour, used for what I can click and for the selected row. Everything else stays neutral.
+4. Show a status with a word and a colour together, never with colour alone.
+5. Give the content room: generous spacing between rows, between blocks and around the panel.
+6. Make the table easy to read: left-align text, right-align amounts, keep the decimals lined up.
+7. Use system fonts only. Load nothing from another site.
+8. No decoration without a meaning: no icon, shadow, gradient or animation that says nothing.
+9. Keep enough contrast between text and background to read it on a projector.
+10. Buttons look like buttons, and the main one is easy to spot.
+11. The banner stays on top and stays easy to read.
+12. Keep every text and every figure exactly as it is. Change the look only.</code></pre>
+<p>Then, in the same message, paste this prompt. It is the same prompt with a new first line. You complete the bracket.</p>
+<pre><code>Follow the design guidance above.
+Restyle my mockup for [where I will look at it — you write this].
+Change the look only: same six rows, same buttons, same banner. Keep every text as it is.
+System fonts only, nothing loaded from another site.
+Do not ask me questions.
+List what you will change and what will stay the same. Do not regenerate until I say go.</code></pre>
+<p><strong>Both routes.</strong> Once you agree with the list:</p>
+<pre><code>Go. Afterwards, tell me in plain words what you changed and what I should test.</code></pre>
+<h2>Steps</h2>
+<ol><li><strong>Read (2 min).</strong> Read "What the skill says about itself". What does it say it does?</li><li><strong>Add the skill (4 min).</strong> Follow "Add the skill". After 4 minutes, take the text route.</li><li><strong>Restyle (5 min).</strong> Start a new conversation. Attach <code>matching-mockup-v1.html</code>. Complete the bracket and send the prompt. Read the list. Say go.</li><li><strong>Check again (2 min).</strong> Put the two pages side by side: Windows key + left arrow, then pick the other window. Run the four re-checks below.</li><li><strong>Save (2 min).</strong> Click Download. The file is in your Downloads folder. Rename it (right-click &gt; Rename) to <code>matching-mockup-v2</code> — do not touch the ending if you see one. Double-click it: it opens in your browser. Write one sentence: "what the skill decided that I would not have thought to ask".</li></ol>
+<h2>If it does not work</h2>
+<ul><li><strong>The skill cannot be added:</strong> take the text route. It gives the same result.</li><li><strong>You have no mockup from exercise 1:</strong> attach <code>if-stuck/payment-matching-mockup-reference.html</code>.</li><li><strong>The new page loads a font from the web, or a text changed:</strong> ask for one change: "system fonts only, texts as in the first version".</li><li><strong>Your assistant shows no page panel:</strong> ask for "the complete HTML file in one code block". Copy it into Notepad and save it as <code>matching-mockup-v2.html</code>. Windows: in "Save as type" choose "All files". Mac: in TextEdit choose Format &gt; Make Plain Text first.</li><li><strong>Two corrections failed in a row:</strong> go back to the last version that worked and ask for a smaller change.</li><li><strong>The assistant says you reached a usage limit:</strong> keep your v1. Open your v1 and <a href="if-stuck/payment-matching-mockup-restyled-example.html" download>if-stuck/payment-matching-mockup-restyled-example.html</a> side by side and run the four re-checks: same texts, same figures? That file is one possible restyle, made by the course team. It is not "the answer".</li></ul>
+<h2>Check with the known answer</h2>
+<p>The known answer is your first version. Four re-checks:</p>
+<ul class="check"><li>There are six rows.</li><li>TX-8876 shows two invoices and 868.00.</li><li>The counter works: Confirm on one row gives "1 of 6 handled".</li><li>The banner is there: "MOCKUP — invented data — nothing is computed, saved or sent".</li></ul>
+<p>Then:</p>
+<ul class="check"><li>The look changed: hierarchy, spacing, colour, status labels.</li><li>The file is saved as <code>matching-mockup-v2</code>.</li></ul>
+<h2>Bonus</h2>
+<p>Read what <code>theme-factory</code> says about itself on <a href="https://github.com/anthropics/skills" target="_blank" rel="noopener">https://github.com/anthropics/skills</a> (folder <code>skills</code>, then <code>theme-factory</code>, then <code>SKILL.md</code>). When would you use it instead of <code>frontend-design</code>?</p>
+<p><strong>Nothing to hand in.</strong> Keep <code>matching-mockup-v2</code> next to <code>matching-mockup-v1</code>.</p>
+<p><em>Status of this page: the files in <code>if-stuck/</code> were tested by their builder in headless Chrome (dated results are kept with the trainer). The prompts were not run in the Claude app or in Codex, by either route [to do before the session].</em></p>
+<footer>All data on this page is invented, written for this training.</footer>
+</main>
+<script>
+document.querySelectorAll('pre').forEach(function(pre){
+  var box=document.createElement('div');box.className='pre';
+  pre.parentNode.insertBefore(box,pre);box.appendChild(pre);
+  var b=document.createElement('button');b.className='copy';b.type='button';
+  var idle=document.documentElement.lang==='fr'?'Copier':'Copy';
+  var done=document.documentElement.lang==='fr'?'Copié':'Copied';
+  b.textContent=idle;
+  b.onclick=function(){navigator.clipboard.writeText(pre.innerText).then(function(){
+    b.textContent=done;setTimeout(function(){b.textContent=idle},1500)})};
+  box.appendChild(b);
+});
+</script>
+</body>
+</html>
